@@ -1,0 +1,650 @@
+[
+  {
+    "object_type": "constraint",
+    "table_name": "activity_log",
+    "object_name": "activity_log_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "activity_log",
+    "object_name": "activity_log_user_id_fkey",
+    "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "avaliacoes",
+    "object_name": "avaliacoes_avaliado_tipo_check",
+    "definition": "CHECK (avaliado_tipo = ANY (ARRAY['profissional'::text, 'empresa'::text]))"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "avaliacoes",
+    "object_name": "avaliacoes_avaliador_tipo_check",
+    "definition": "CHECK (avaliador_tipo = ANY (ARRAY['empresa'::text, 'profissional'::text]))"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "avaliacoes",
+    "object_name": "avaliacoes_contratacao_id_fkey",
+    "definition": "FOREIGN KEY (contratacao_id) REFERENCES contratacoes(id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "avaliacoes",
+    "object_name": "avaliacoes_nota_check",
+    "definition": "CHECK (nota >= 0::numeric AND nota <= 5::numeric)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "avaliacoes",
+    "object_name": "avaliacoes_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "avaliacoes",
+    "object_name": "unique_avaliacao_por_contratacao",
+    "definition": "UNIQUE (contratacao_id, avaliador_tipo)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "candidaturas",
+    "object_name": "candidaturas_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "candidaturas",
+    "object_name": "candidaturas_profissional_id_fkey",
+    "definition": "FOREIGN KEY (profissional_id) REFERENCES profissionais(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "candidaturas",
+    "object_name": "candidaturas_status_check",
+    "definition": "CHECK (status = ANY (ARRAY['aguardando'::text, 'contratado'::text, 'recusado'::text, 'desistiu'::text]))"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "candidaturas",
+    "object_name": "candidaturas_vaga_id_fkey",
+    "definition": "FOREIGN KEY (vaga_id) REFERENCES vagas(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "candidaturas",
+    "object_name": "candidaturas_vaga_id_profissional_id_key",
+    "definition": "UNIQUE (vaga_id, profissional_id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "contratacoes",
+    "object_name": "contratacoes_empresa_id_fkey",
+    "definition": "FOREIGN KEY (empresa_id) REFERENCES empresas(id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "contratacoes",
+    "object_name": "contratacoes_falta_registrada_por_check",
+    "definition": "CHECK (falta_registrada_por = ANY (ARRAY['empresa'::text, 'profissional'::text]))"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "contratacoes",
+    "object_name": "contratacoes_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "contratacoes",
+    "object_name": "contratacoes_presenca_check",
+    "definition": "CHECK (presenca = ANY (ARRAY['presente'::text, 'saiu_autorizado'::text, 'saiu_desleixo'::text, 'faltou'::text]))"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "contratacoes",
+    "object_name": "contratacoes_profissional_id_fkey",
+    "definition": "FOREIGN KEY (profissional_id) REFERENCES profissionais(id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "contratacoes",
+    "object_name": "contratacoes_status_check",
+    "definition": "CHECK (status = ANY (ARRAY['convite'::text, 'confirmado'::text, 'recusado'::text, 'faltou'::text, 'realizado'::text, 'desistiu'::text, 'cancelado'::text, 'expirado'::text]))"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "contratacoes",
+    "object_name": "contratacoes_vaga_id_fkey",
+    "definition": "FOREIGN KEY (vaga_id) REFERENCES vagas(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "contratacoes",
+    "object_name": "contratacoes_vaga_profissional_unique",
+    "definition": "UNIQUE (vaga_id, profissional_id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "disputas_falta",
+    "object_name": "disputas_falta_falta_id_fkey",
+    "definition": "FOREIGN KEY (falta_id) REFERENCES faltas(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "disputas_falta",
+    "object_name": "disputas_falta_falta_id_profissional_id_key",
+    "definition": "UNIQUE (falta_id, profissional_id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "disputas_falta",
+    "object_name": "disputas_falta_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "disputas_falta",
+    "object_name": "disputas_falta_profissional_id_fkey",
+    "definition": "FOREIGN KEY (profissional_id) REFERENCES profissionais(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "disputas_falta",
+    "object_name": "disputas_falta_resolvida_por_fkey",
+    "definition": "FOREIGN KEY (resolvida_por) REFERENCES auth.users(id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "disputas_falta",
+    "object_name": "disputas_falta_status_check",
+    "definition": "CHECK (status = ANY (ARRAY['pendente'::text, 'aceita'::text, 'rejeitada'::text]))"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "empresas",
+    "object_name": "empresas_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "empresas",
+    "object_name": "empresas_usuario_id_fkey",
+    "definition": "FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "empresas",
+    "object_name": "empresas_usuario_id_key",
+    "definition": "UNIQUE (usuario_id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "eventos",
+    "object_name": "eventos_empresa_id_fkey",
+    "definition": "FOREIGN KEY (empresa_id) REFERENCES empresas(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "eventos",
+    "object_name": "eventos_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "faltas",
+    "object_name": "faltas_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "faltas",
+    "object_name": "faltas_profissional_id_fkey",
+    "definition": "FOREIGN KEY (profissional_id) REFERENCES profissionais(id) ON DELETE SET NULL"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "faltas",
+    "object_name": "faltas_registrado_por_id_fkey",
+    "definition": "FOREIGN KEY (registrado_por_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "faltas",
+    "object_name": "faltas_revogada_por_fkey",
+    "definition": "FOREIGN KEY (revogada_por) REFERENCES auth.users(id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "faltas",
+    "object_name": "faltas_vaga_id_fkey",
+    "definition": "FOREIGN KEY (vaga_id) REFERENCES vagas(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "faltas",
+    "object_name": "faltas_vaga_profissional_unique",
+    "definition": "UNIQUE (vaga_id, profissional_id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "links_convite",
+    "object_name": "links_convite_criado_por_fkey",
+    "definition": "FOREIGN KEY (criado_por) REFERENCES auth.users(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "links_convite",
+    "object_name": "links_convite_empresa_id_fkey",
+    "definition": "FOREIGN KEY (empresa_id) REFERENCES empresas(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "links_convite",
+    "object_name": "links_convite_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "links_convite",
+    "object_name": "links_convite_token_key",
+    "definition": "UNIQUE (token)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "links_convite",
+    "object_name": "links_convite_vaga_id_fkey",
+    "definition": "FOREIGN KEY (vaga_id) REFERENCES vagas(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "notificacoes",
+    "object_name": "notificacoes_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "notificacoes",
+    "object_name": "notificacoes_usuario_id_fkey",
+    "definition": "FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "profissionais",
+    "object_name": "profissionais_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "profissionais",
+    "object_name": "profissionais_usuario_id_fkey",
+    "definition": "FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "profissionais",
+    "object_name": "profissionais_usuario_id_key",
+    "definition": "UNIQUE (usuario_id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "usuarios",
+    "object_name": "usuarios_email_key",
+    "definition": "UNIQUE (email)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "usuarios",
+    "object_name": "usuarios_id_key",
+    "definition": "UNIQUE (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "usuarios",
+    "object_name": "usuarios_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "usuarios",
+    "object_name": "usuarios_plano_check",
+    "definition": "CHECK (plano = ANY (ARRAY['basico'::text, 'pro'::text, 'premium'::text]))"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "usuarios",
+    "object_name": "usuarios_tipo_check",
+    "definition": "CHECK (tipo = ANY (ARRAY['profissional'::text, 'empresa'::text]))"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "vagas",
+    "object_name": "vagas_empresa_id_fkey",
+    "definition": "FOREIGN KEY (empresa_id) REFERENCES empresas(id) ON DELETE CASCADE"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "vagas",
+    "object_name": "vagas_evento_id_fkey",
+    "definition": "FOREIGN KEY (evento_id) REFERENCES eventos(id) ON DELETE SET NULL"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "vagas",
+    "object_name": "vagas_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "object_type": "constraint",
+    "table_name": "vagas",
+    "object_name": "vagas_status_check",
+    "definition": "CHECK (status = ANY (ARRAY['ativa'::text, 'preenchida'::text, 'realizada'::text, 'encerrada'::text]))"
+  },
+  {
+    "object_type": "index",
+    "table_name": "activity_log",
+    "object_name": "activity_log_pkey",
+    "definition": "CREATE UNIQUE INDEX activity_log_pkey ON public.activity_log USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "activity_log",
+    "object_name": "idx_activity_log_created",
+    "definition": "CREATE INDEX idx_activity_log_created ON public.activity_log USING btree (created_at DESC)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "activity_log",
+    "object_name": "idx_activity_log_event",
+    "definition": "CREATE INDEX idx_activity_log_event ON public.activity_log USING btree (event_type)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "activity_log",
+    "object_name": "idx_activity_log_user",
+    "definition": "CREATE INDEX idx_activity_log_user ON public.activity_log USING btree (user_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "avaliacoes",
+    "object_name": "avaliacoes_pkey",
+    "definition": "CREATE UNIQUE INDEX avaliacoes_pkey ON public.avaliacoes USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "avaliacoes",
+    "object_name": "unique_avaliacao_por_contratacao",
+    "definition": "CREATE UNIQUE INDEX unique_avaliacao_por_contratacao ON public.avaliacoes USING btree (contratacao_id, avaliador_tipo)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "candidaturas",
+    "object_name": "candidaturas_pkey",
+    "definition": "CREATE UNIQUE INDEX candidaturas_pkey ON public.candidaturas USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "candidaturas",
+    "object_name": "candidaturas_profissional_id_idx",
+    "definition": "CREATE INDEX candidaturas_profissional_id_idx ON public.candidaturas USING btree (profissional_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "candidaturas",
+    "object_name": "candidaturas_vaga_id_idx",
+    "definition": "CREATE INDEX candidaturas_vaga_id_idx ON public.candidaturas USING btree (vaga_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "candidaturas",
+    "object_name": "candidaturas_vaga_id_profissional_id_key",
+    "definition": "CREATE UNIQUE INDEX candidaturas_vaga_id_profissional_id_key ON public.candidaturas USING btree (vaga_id, profissional_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "contratacoes",
+    "object_name": "contratacoes_pkey",
+    "definition": "CREATE UNIQUE INDEX contratacoes_pkey ON public.contratacoes USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "contratacoes",
+    "object_name": "contratacoes_profissional_id_idx",
+    "definition": "CREATE INDEX contratacoes_profissional_id_idx ON public.contratacoes USING btree (profissional_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "contratacoes",
+    "object_name": "contratacoes_vaga_profissional_unique",
+    "definition": "CREATE UNIQUE INDEX contratacoes_vaga_profissional_unique ON public.contratacoes USING btree (vaga_id, profissional_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "contratacoes",
+    "object_name": "idx_contratacoes_prof_expirado",
+    "definition": "CREATE INDEX idx_contratacoes_prof_expirado ON public.contratacoes USING btree (profissional_id, expirado_em) WHERE (status = 'expirado'::text)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "disputas_falta",
+    "object_name": "disputas_falta_falta_id_profissional_id_key",
+    "definition": "CREATE UNIQUE INDEX disputas_falta_falta_id_profissional_id_key ON public.disputas_falta USING btree (falta_id, profissional_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "disputas_falta",
+    "object_name": "disputas_falta_pkey",
+    "definition": "CREATE UNIQUE INDEX disputas_falta_pkey ON public.disputas_falta USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "disputas_falta",
+    "object_name": "idx_disputas_falta_pendentes",
+    "definition": "CREATE INDEX idx_disputas_falta_pendentes ON public.disputas_falta USING btree (created_at DESC) WHERE (status = 'pendente'::text)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "disputas_falta",
+    "object_name": "idx_disputas_falta_prof",
+    "definition": "CREATE INDEX idx_disputas_falta_prof ON public.disputas_falta USING btree (profissional_id, created_at DESC)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "disputas_falta",
+    "object_name": "uq_disputa_falta_pendente",
+    "definition": "CREATE UNIQUE INDEX uq_disputa_falta_pendente ON public.disputas_falta USING btree (falta_id) WHERE (status = 'pendente'::text)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "empresas",
+    "object_name": "empresas_pkey",
+    "definition": "CREATE UNIQUE INDEX empresas_pkey ON public.empresas USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "empresas",
+    "object_name": "empresas_usuario_id_key",
+    "definition": "CREATE UNIQUE INDEX empresas_usuario_id_key ON public.empresas USING btree (usuario_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "eventos",
+    "object_name": "eventos_pkey",
+    "definition": "CREATE UNIQUE INDEX eventos_pkey ON public.eventos USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "eventos",
+    "object_name": "idx_eventos_checkin_token",
+    "definition": "CREATE INDEX idx_eventos_checkin_token ON public.eventos USING btree (checkin_token) WHERE (checkin_token IS NOT NULL)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "faltas",
+    "object_name": "faltas_pkey",
+    "definition": "CREATE UNIQUE INDEX faltas_pkey ON public.faltas USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "faltas",
+    "object_name": "faltas_vaga_profissional_unique",
+    "definition": "CREATE UNIQUE INDEX faltas_vaga_profissional_unique ON public.faltas USING btree (vaga_id, profissional_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "faltas",
+    "object_name": "idx_faltas_prof_validas",
+    "definition": "CREATE INDEX idx_faltas_prof_validas ON public.faltas USING btree (profissional_id, created_at) WHERE (revogada_em IS NULL)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "faltas",
+    "object_name": "idx_faltas_profissional",
+    "definition": "CREATE INDEX idx_faltas_profissional ON public.faltas USING btree (profissional_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "faltas",
+    "object_name": "idx_faltas_vaga",
+    "definition": "CREATE INDEX idx_faltas_vaga ON public.faltas USING btree (vaga_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "links_convite",
+    "object_name": "links_convite_pkey",
+    "definition": "CREATE UNIQUE INDEX links_convite_pkey ON public.links_convite USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "links_convite",
+    "object_name": "links_convite_token_key",
+    "definition": "CREATE UNIQUE INDEX links_convite_token_key ON public.links_convite USING btree (token)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "notificacoes",
+    "object_name": "notificacoes_pkey",
+    "definition": "CREATE UNIQUE INDEX notificacoes_pkey ON public.notificacoes USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "profissionais",
+    "object_name": "idx_prof_nota_curriculo",
+    "definition": "CREATE INDEX idx_prof_nota_curriculo ON public.profissionais USING btree (nota_curriculo DESC NULLS LAST) WHERE (aprovado = true)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "profissionais",
+    "object_name": "idx_profissionais_aprovado",
+    "definition": "CREATE INDEX idx_profissionais_aprovado ON public.profissionais USING btree (aprovado) WHERE (aprovado = true)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "profissionais",
+    "object_name": "profissionais_cpf_unique",
+    "definition": "CREATE UNIQUE INDEX profissionais_cpf_unique ON public.profissionais USING btree (cpf) WHERE (cpf IS NOT NULL)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "profissionais",
+    "object_name": "profissionais_pkey",
+    "definition": "CREATE UNIQUE INDEX profissionais_pkey ON public.profissionais USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "profissionais",
+    "object_name": "profissionais_usuario_id_key",
+    "definition": "CREATE UNIQUE INDEX profissionais_usuario_id_key ON public.profissionais USING btree (usuario_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "profissionais",
+    "object_name": "uq_profissionais_cpf",
+    "definition": "CREATE UNIQUE INDEX uq_profissionais_cpf ON public.profissionais USING btree (cpf) WHERE (cpf IS NOT NULL)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "usuarios",
+    "object_name": "usuarios_email_key",
+    "definition": "CREATE UNIQUE INDEX usuarios_email_key ON public.usuarios USING btree (email)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "usuarios",
+    "object_name": "usuarios_id_key",
+    "definition": "CREATE UNIQUE INDEX usuarios_id_key ON public.usuarios USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "usuarios",
+    "object_name": "usuarios_pkey",
+    "definition": "CREATE UNIQUE INDEX usuarios_pkey ON public.usuarios USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "vagas",
+    "object_name": "idx_vagas_evento_id",
+    "definition": "CREATE INDEX idx_vagas_evento_id ON public.vagas USING btree (evento_id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "vagas",
+    "object_name": "vagas_data_evento_idx",
+    "definition": "CREATE INDEX vagas_data_evento_idx ON public.vagas USING btree (data_evento)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "vagas",
+    "object_name": "vagas_pkey",
+    "definition": "CREATE UNIQUE INDEX vagas_pkey ON public.vagas USING btree (id)"
+  },
+  {
+    "object_type": "index",
+    "table_name": "vagas",
+    "object_name": "vagas_status_funcao_idx",
+    "definition": "CREATE INDEX vagas_status_funcao_idx ON public.vagas USING btree (status, funcao)"
+  },
+  {
+    "object_type": "trigger",
+    "table_name": "avaliacoes",
+    "object_name": "trg_recalcular_nota_media",
+    "definition": "CREATE TRIGGER trg_recalcular_nota_media AFTER INSERT ON avaliacoes FOR EACH ROW EXECUTE FUNCTION recalcular_nota_media()"
+  },
+  {
+    "object_type": "trigger",
+    "table_name": "candidaturas",
+    "object_name": "limit_candidaturas",
+    "definition": "CREATE TRIGGER limit_candidaturas BEFORE INSERT ON candidaturas FOR EACH ROW EXECUTE FUNCTION check_candidaturas_limit()"
+  },
+  {
+    "object_type": "trigger",
+    "table_name": "contratacoes",
+    "object_name": "trg_atualizar_contratados_count",
+    "definition": "CREATE TRIGGER trg_atualizar_contratados_count AFTER INSERT OR DELETE OR UPDATE ON contratacoes FOR EACH ROW EXECUTE FUNCTION atualizar_contratados_count()"
+  },
+  {
+    "object_type": "trigger",
+    "table_name": "contratacoes",
+    "object_name": "trg_eventos_total",
+    "definition": "CREATE TRIGGER trg_eventos_total AFTER INSERT OR UPDATE OF status ON contratacoes FOR EACH ROW EXECUTE FUNCTION trg_atualizar_eventos_total()"
+  },
+  {
+    "object_type": "trigger",
+    "table_name": "contratacoes",
+    "object_name": "trg_reabrir_vaga_apos_desistencia",
+    "definition": "CREATE TRIGGER trg_reabrir_vaga_apos_desistencia AFTER UPDATE ON contratacoes FOR EACH ROW EXECUTE FUNCTION reabrir_vaga_apos_desistencia()"
+  },
+  {
+    "object_type": "trigger",
+    "table_name": "profissionais",
+    "object_name": "trg_meses_ativo",
+    "definition": "CREATE TRIGGER trg_meses_ativo BEFORE UPDATE ON profissionais FOR EACH ROW EXECUTE FUNCTION trg_atualizar_meses_ativo()"
+  },
+  {
+    "object_type": "trigger",
+    "table_name": "profissionais",
+    "object_name": "trg_protege_campos_profissional",
+    "definition": "CREATE TRIGGER trg_protege_campos_profissional BEFORE UPDATE ON profissionais FOR EACH ROW EXECUTE FUNCTION protege_campos_profissional()"
+  }
+]

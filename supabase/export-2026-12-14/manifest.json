@@ -1,0 +1,140 @@
+{
+  "project": "Escaleiapp",
+  "organization": "Carlos da Costa",
+  "environment": "production",
+  "region": "sa-east-1",
+  "exported_at_local": "2026-12-14T17:01-17:12 America/Sao_Paulo",
+  "method": "read-only catalog queries via Supabase SQL Editor, CSV downloads organized locally",
+  "counts": {
+    "views": 3,
+    "functions_public": 34,
+    "policies": 46,
+    "policies_public": 44,
+    "policies_storage": 2,
+    "tables_public": 13,
+    "columns_total": 143,
+    "constraints": 57,
+    "indexes": 44,
+    "triggers": 7,
+    "objects_total": 108,
+    "grants_realtime_storage_rows": 66,
+    "routine_grants": 34,
+    "table_grants": 25,
+    "realtime_publications": 6,
+    "storage_buckets": 1,
+    "extensions": 6,
+    "relation_options": 26,
+    "sequences_captured": 0,
+    "custom_types_captured": 0
+  },
+  "source_csv": [
+    {
+      "key": "views",
+      "download_file": "browser-download-20261214T200105.145159349Z-0-Supabase_Snippet_Untitled_query.csv",
+      "bytes": 3582,
+      "sha256": "f21c168ebaadd9588518d150e45261c9672d78119235effceae978dee2b46720",
+      "rows": 3
+    },
+    {
+      "key": "functions",
+      "download_file": "browser-download-20261214T200240.896577861Z-1-Supabase_Snippet_Untitled_query.csv",
+      "bytes": 56053,
+      "sha256": "a48e8865034506b4601616b26862fcc8e2729e69d7fc66db695ec3c2cfe707d4",
+      "rows": 34
+    },
+    {
+      "key": "policies",
+      "download_file": "browser-download-20261214T200428.325290362Z-2-Supabase_Snippet_Untitled_query.csv",
+      "bytes": 8741,
+      "sha256": "0783169fe3eb0fa93e02ec59e78bd711465f2ee0df528fce07961a8f928111b3",
+      "rows": 46
+    },
+    {
+      "key": "tables",
+      "download_file": "browser-download-20261214T200528.634640170Z-3-Supabase_Snippet_Untitled_query.csv",
+      "bytes": 20422,
+      "sha256": "0b7275ab6e0b6b62aa9dc6f6fa96818664e42912315291dd6252c7016ca5cdad",
+      "rows": 13
+    },
+    {
+      "key": "objects1",
+      "download_file": "browser-download-20261214T200745.094997107Z-4-Supabase_Snippet_Untitled_query.csv",
+      "bytes": 11682,
+      "sha256": "4a2d304c6c81d8e18036a03c9d992bdc6f341368447fdfc772c8852242b8c096",
+      "rows": 100
+    },
+    {
+      "key": "objects2",
+      "download_file": "browser-download-20261214T200830.837929734Z-5-Supabase_Snippet_Untitled_query.csv",
+      "bytes": 1436,
+      "sha256": "631b3a22c8db29a91b40b874299e95b0fe82629358420ea1e234fc6b29b0f5df",
+      "rows": 8
+    },
+    {
+      "key": "grants",
+      "download_file": "browser-download-20261214T201111.774200418Z-6-Supabase_Snippet_Untitled_query.csv",
+      "bytes": 55298,
+      "sha256": "6b94cd937f3d29cf2c6cf9a2698d159c66e691d5c919b8c3a0e19847eb51cb42",
+      "rows": 66
+    },
+    {
+      "key": "extensions",
+      "download_file": "browser-download-20261214T201206.197636303Z-7-Supabase_Snippet_Untitled_query.csv",
+      "bytes": 3334,
+      "sha256": "9a5c0df50cd9d989fbe12f3b9a24145733b418e24696605d7d4786232751be3e",
+      "rows": 32
+    }
+  ],
+  "files": [
+    {
+      "name": "README.md",
+      "bytes": 4157,
+      "sha256": "7909b2084342f7c98c1b22767051d1696c1fbd6aceedcfe99ce8f78b71abe5de"
+    },
+    {
+      "name": "constraints-indexes-triggers.json",
+      "bytes": 23027,
+      "sha256": "a5e44c96d26b0432c709611b7970213a077c27156b08e1040c6a1e46efbd2826"
+    },
+    {
+      "name": "constraints-indexes-triggers.sql",
+      "bytes": 12643,
+      "sha256": "2823a69256191d678d5153023485cefc976b610cf4fb6c43dec965993f647288"
+    },
+    {
+      "name": "extensions-relation-options.json",
+      "bytes": 5876,
+      "sha256": "597ad4c1d7eb2ff3270a5dca335f61095c67dc14a983365e2e9f16c6d1ebd18d"
+    },
+    {
+      "name": "functions.sql",
+      "bytes": 56215,
+      "sha256": "13ab154b44cb58b923b053c413f65e6fc9a3fa27ef5727bdaf85ed389b1d535a"
+    },
+    {
+      "name": "grants-realtime-storage.json",
+      "bytes": 81640,
+      "sha256": "d029d42645c06da4d8381c4cee8dd83e7c1fc197da6758a9906ae09dcb0715ec"
+    },
+    {
+      "name": "policies.json",
+      "bytes": 17831,
+      "sha256": "b1c4fcc84e514d11b16ab726d165b569d219b6829c65d0c2d3e9b1cc14f67c7d"
+    },
+    {
+      "name": "policies.sql",
+      "bytes": 11004,
+      "sha256": "4a46082bc6bd0484ff3494b77bdc053f56f5e73522227b3ab1cbeadfb6ee61b8"
+    },
+    {
+      "name": "tables.json",
+      "bytes": 30568,
+      "sha256": "b853b2b2941951cc97e4f66196a8c091e351314a94067cbb473648a06c162fb8"
+    },
+    {
+      "name": "views.sql",
+      "bytes": 3782,
+      "sha256": "4446ce11ffb8df9639b38b2d760133df28b61a0b49c5b261cc97dd8314d14ff6"
+    }
+  ]
+}

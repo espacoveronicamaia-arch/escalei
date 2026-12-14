@@ -1,0 +1,290 @@
+[
+  {
+    "section": "extension",
+    "object_name": "pg_cron",
+    "details": {
+      "schema": "pg_catalog",
+      "version": "1.6.4"
+    }
+  },
+  {
+    "section": "extension",
+    "object_name": "pg_stat_statements",
+    "details": {
+      "schema": "extensions",
+      "version": "1.11"
+    }
+  },
+  {
+    "section": "extension",
+    "object_name": "pgcrypto",
+    "details": {
+      "schema": "extensions",
+      "version": "1.3"
+    }
+  },
+  {
+    "section": "extension",
+    "object_name": "plpgsql",
+    "details": {
+      "schema": "pg_catalog",
+      "version": "1.0"
+    }
+  },
+  {
+    "section": "extension",
+    "object_name": "supabase_vault",
+    "details": {
+      "schema": "vault",
+      "version": "0.3.1"
+    }
+  },
+  {
+    "section": "extension",
+    "object_name": "uuid-ossp",
+    "details": {
+      "schema": "extensions",
+      "version": "1.1"
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.activity_log",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.avaliacoes",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.avaliacoes_empresa_visiveis",
+    "details": {
+      "kind": "v",
+      "owner": "postgres",
+      "reloptions": [
+        "security_invoker=false"
+      ]
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.avaliacoes_visiveis",
+    "details": {
+      "kind": "v",
+      "owner": "postgres",
+      "reloptions": [
+        "security_invoker=false"
+      ]
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.candidaturas",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.contratacoes",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.disputas_falta",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.empresas",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.empresas_ranking",
+    "details": {
+      "kind": "v",
+      "owner": "postgres",
+      "reloptions": [
+        "security_invoker=false"
+      ]
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.eventos",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.faltas",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.links_convite",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.notificacoes",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.profissionais",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.usuarios",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "public.vagas",
+    "details": {
+      "kind": "r",
+      "owner": "postgres",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "storage.bucket_lifecycle_states",
+    "details": {
+      "kind": "r",
+      "owner": "supabase_storage_admin",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "storage.buckets",
+    "details": {
+      "kind": "r",
+      "owner": "supabase_storage_admin",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "storage.buckets_analytics",
+    "details": {
+      "kind": "r",
+      "owner": "supabase_storage_admin",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "storage.buckets_vectors",
+    "details": {
+      "kind": "r",
+      "owner": "supabase_storage_admin",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "storage.lifecycle_abandoned_artifacts",
+    "details": {
+      "kind": "r",
+      "owner": "supabase_storage_admin",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "storage.migrations",
+    "details": {
+      "kind": "r",
+      "owner": "supabase_storage_admin",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "storage.objects",
+    "details": {
+      "kind": "r",
+      "owner": "supabase_storage_admin",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "storage.s3_multipart_uploads",
+    "details": {
+      "kind": "r",
+      "owner": "supabase_storage_admin",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "storage.s3_multipart_uploads_parts",
+    "details": {
+      "kind": "r",
+      "owner": "supabase_storage_admin",
+      "reloptions": null
+    }
+  },
+  {
+    "section": "relation_options",
+    "object_name": "storage.vector_indexes",
+    "details": {
+      "kind": "r",
+      "owner": "supabase_storage_admin",
+      "reloptions": null
+    }
+  }
+]

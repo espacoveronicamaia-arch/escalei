@@ -1,0 +1,1393 @@
+[
+  {
+    "schema": "public",
+    "table_name": "activity_log",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "gen_random_uuid()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "user_id",
+        "default": null,
+        "ordinal": 2,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "user_tipo",
+        "default": null,
+        "ordinal": 3,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "event_type",
+        "default": null,
+        "ordinal": 4,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "entity_id",
+        "default": null,
+        "ordinal": 5,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "entity_tipo",
+        "default": null,
+        "ordinal": 6,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "jsonb",
+        "column": "metadata",
+        "default": null,
+        "ordinal": 7,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 8,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      }
+    ]
+  },
+  {
+    "schema": "public",
+    "table_name": "avaliacoes",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "uuid_generate_v4()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "contratacao_id",
+        "default": null,
+        "ordinal": 2,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "avaliador_tipo",
+        "default": null,
+        "ordinal": 3,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "avaliado_id",
+        "default": null,
+        "ordinal": 4,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "numeric(3,2)",
+        "column": "nota",
+        "default": null,
+        "ordinal": 5,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "comentario",
+        "default": null,
+        "ordinal": 6,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 7,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "avaliado_tipo",
+        "default": "'profissional'::text",
+        "ordinal": 8,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      }
+    ]
+  },
+  {
+    "schema": "public",
+    "table_name": "candidaturas",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "uuid_generate_v4()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "vaga_id",
+        "default": null,
+        "ordinal": 2,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "profissional_id",
+        "default": null,
+        "ordinal": 3,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "status",
+        "default": "'aguardando'::text",
+        "ordinal": 4,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 5,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      }
+    ]
+  },
+  {
+    "schema": "public",
+    "table_name": "contratacoes",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "uuid_generate_v4()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "vaga_id",
+        "default": null,
+        "ordinal": 2,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "profissional_id",
+        "default": null,
+        "ordinal": 3,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "empresa_id",
+        "default": null,
+        "ordinal": 4,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "status",
+        "default": "'confirmado'::text",
+        "ordinal": 5,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "falta_registrada_por",
+        "default": null,
+        "ordinal": 6,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 7,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "boolean",
+        "column": "compareceu",
+        "default": null,
+        "ordinal": 8,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "presenca",
+        "default": null,
+        "ordinal": 9,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "expirado_em",
+        "default": null,
+        "ordinal": 10,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "checkin_em",
+        "default": null,
+        "ordinal": 11,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "numeric",
+        "column": "checkin_lat",
+        "default": null,
+        "ordinal": 12,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "numeric",
+        "column": "checkin_lng",
+        "default": null,
+        "ordinal": 13,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "checkout_em",
+        "default": null,
+        "ordinal": 14,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "numeric",
+        "column": "checkout_lat",
+        "default": null,
+        "ordinal": 15,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "numeric",
+        "column": "checkout_lng",
+        "default": null,
+        "ordinal": 16,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      }
+    ]
+  },
+  {
+    "schema": "public",
+    "table_name": "disputas_falta",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "gen_random_uuid()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "falta_id",
+        "default": null,
+        "ordinal": 2,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "profissional_id",
+        "default": null,
+        "ordinal": 3,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "motivo",
+        "default": null,
+        "ordinal": 4,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "status",
+        "default": "'pendente'::text",
+        "ordinal": 5,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 6,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "resolvida_em",
+        "default": null,
+        "ordinal": 7,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "resolvida_por",
+        "default": null,
+        "ordinal": 8,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "parecer",
+        "default": null,
+        "ordinal": 9,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      }
+    ]
+  },
+  {
+    "schema": "public",
+    "table_name": "empresas",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "uuid_generate_v4()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "usuario_id",
+        "default": null,
+        "ordinal": 2,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "cnpj",
+        "default": null,
+        "ordinal": 3,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "tipo_estabelecimento",
+        "default": null,
+        "ordinal": 4,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "numeric(3,2)",
+        "column": "nota_media",
+        "default": "0",
+        "ordinal": 5,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "integer",
+        "column": "eventos_total",
+        "default": "0",
+        "ordinal": 6,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "boolean",
+        "column": "fundadora",
+        "default": "false",
+        "ordinal": 7,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 8,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "nome",
+        "default": null,
+        "ordinal": 9,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      }
+    ]
+  },
+  {
+    "schema": "public",
+    "table_name": "eventos",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "uuid_generate_v4()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "empresa_id",
+        "default": null,
+        "ordinal": 2,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "nome",
+        "default": null,
+        "ordinal": 3,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "local",
+        "default": null,
+        "ordinal": 4,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 5,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "checkin_token",
+        "default": null,
+        "ordinal": 6,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      }
+    ]
+  },
+  {
+    "schema": "public",
+    "table_name": "faltas",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "gen_random_uuid()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "vaga_id",
+        "default": null,
+        "ordinal": 2,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "profissional_id",
+        "default": null,
+        "ordinal": 3,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "profissional_nome",
+        "default": null,
+        "ordinal": 4,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "registrado_por",
+        "default": null,
+        "ordinal": 5,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "registrado_por_id",
+        "default": null,
+        "ordinal": 6,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 7,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "revogada_em",
+        "default": null,
+        "ordinal": 8,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "revogada_por",
+        "default": null,
+        "ordinal": 9,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "motivo",
+        "default": null,
+        "ordinal": 10,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      }
+    ]
+  },
+  {
+    "schema": "public",
+    "table_name": "links_convite",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "gen_random_uuid()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "token",
+        "default": "encode(gen_random_bytes(16), 'hex'::text)",
+        "ordinal": 2,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "vaga_id",
+        "default": null,
+        "ordinal": 3,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "empresa_id",
+        "default": null,
+        "ordinal": 4,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "criado_por",
+        "default": null,
+        "ordinal": 5,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "integer",
+        "column": "usos",
+        "default": "0",
+        "ordinal": 6,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "integer",
+        "column": "max_usos",
+        "default": "50",
+        "ordinal": 7,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "boolean",
+        "column": "ativo",
+        "default": "true",
+        "ordinal": 8,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 9,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      }
+    ]
+  },
+  {
+    "schema": "public",
+    "table_name": "notificacoes",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "gen_random_uuid()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "usuario_id",
+        "default": null,
+        "ordinal": 2,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "titulo",
+        "default": null,
+        "ordinal": 3,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "mensagem",
+        "default": null,
+        "ordinal": 4,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "icone",
+        "default": "'🔔'::text",
+        "ordinal": 5,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "boolean",
+        "column": "lida",
+        "default": "false",
+        "ordinal": 6,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 7,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      }
+    ]
+  },
+  {
+    "schema": "public",
+    "table_name": "profissionais",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "uuid_generate_v4()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "usuario_id",
+        "default": null,
+        "ordinal": 2,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text[]",
+        "column": "funcoes",
+        "default": "'{}'::text[]",
+        "ordinal": 3,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "bio",
+        "default": null,
+        "ordinal": 4,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "integer",
+        "column": "presenca_pct",
+        "default": "100",
+        "ordinal": 5,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "integer",
+        "column": "eventos_total",
+        "default": "0",
+        "ordinal": 6,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "numeric(3,2)",
+        "column": "nota_media",
+        "default": "0",
+        "ordinal": 7,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "integer",
+        "column": "faltas",
+        "default": "0",
+        "ordinal": 8,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "bloqueado_ate",
+        "default": null,
+        "ordinal": 9,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "boolean",
+        "column": "banido",
+        "default": "false",
+        "ordinal": 10,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "boolean",
+        "column": "pioneiro",
+        "default": "false",
+        "ordinal": 11,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "integer",
+        "column": "meses_ativo",
+        "default": "0",
+        "ordinal": 12,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "integer",
+        "column": "rank_geral",
+        "default": null,
+        "ordinal": 13,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 14,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "boolean",
+        "column": "aprovado",
+        "default": "false",
+        "ordinal": 15,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "nome",
+        "default": null,
+        "ordinal": 16,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "cpf",
+        "default": null,
+        "ordinal": 17,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "foto_url",
+        "default": null,
+        "ordinal": 18,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "boolean",
+        "column": "telefone_verificado",
+        "default": "false",
+        "ordinal": 19,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "otp_code",
+        "default": null,
+        "ordinal": 20,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "otp_expira_em",
+        "default": null,
+        "ordinal": 21,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "boolean",
+        "column": "referencia_verificada",
+        "default": "false",
+        "ordinal": 22,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "referencia_nome",
+        "default": null,
+        "ordinal": 23,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "referencia_telefone",
+        "default": null,
+        "ordinal": 24,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "numeric",
+        "column": "nota_curriculo",
+        "default": null,
+        "ordinal": 25,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "selo_curriculo",
+        "default": null,
+        "ordinal": 26,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "jsonb",
+        "column": "analise_curriculo_json",
+        "default": null,
+        "ordinal": 27,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "analise_curriculo_em",
+        "default": null,
+        "ordinal": 28,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "experiencia_texto",
+        "default": null,
+        "ordinal": 29,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "locais_trabalhados",
+        "default": null,
+        "ordinal": 30,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "reprovado_em",
+        "default": null,
+        "ordinal": 31,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      }
+    ]
+  },
+  {
+    "schema": "public",
+    "table_name": "usuarios",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "uuid_generate_v4()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 2,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "email",
+        "default": null,
+        "ordinal": 3,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "nome",
+        "default": null,
+        "ordinal": 4,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "telefone",
+        "default": null,
+        "ordinal": 5,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "tipo",
+        "default": null,
+        "ordinal": 6,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "cidade",
+        "default": "'Uberlândia'::text",
+        "ordinal": 7,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "avatar_url",
+        "default": null,
+        "ordinal": 8,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "plano",
+        "default": "'basico'::text",
+        "ordinal": 9,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "boolean",
+        "column": "ativo",
+        "default": "true",
+        "ordinal": 10,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      }
+    ]
+  },
+  {
+    "schema": "public",
+    "table_name": "vagas",
+    "rls_enabled": true,
+    "rls_forced": false,
+    "columns": [
+      {
+        "type": "uuid",
+        "column": "id",
+        "default": "uuid_generate_v4()",
+        "ordinal": 1,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "empresa_id",
+        "default": null,
+        "ordinal": 2,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "titulo",
+        "default": null,
+        "ordinal": 3,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "funcao",
+        "default": null,
+        "ordinal": 4,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "data_evento",
+        "default": null,
+        "ordinal": 5,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "hora_termino",
+        "default": null,
+        "ordinal": 6,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "numeric(10,2)",
+        "column": "valor",
+        "default": null,
+        "ordinal": 7,
+        "identity": "",
+        "not_null": true,
+        "generated": ""
+      },
+      {
+        "type": "integer",
+        "column": "total_vagas",
+        "default": "1",
+        "ordinal": 8,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "local",
+        "default": null,
+        "ordinal": 9,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "dress_code",
+        "default": null,
+        "ordinal": 10,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "descricao",
+        "default": null,
+        "ordinal": 11,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "text",
+        "column": "status",
+        "default": "'ativa'::text",
+        "ordinal": 12,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "timestamp with time zone",
+        "column": "created_at",
+        "default": "now()",
+        "ordinal": 13,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "integer",
+        "column": "contratados_confirmados",
+        "default": "0",
+        "ordinal": 14,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      },
+      {
+        "type": "uuid",
+        "column": "evento_id",
+        "default": null,
+        "ordinal": 15,
+        "identity": "",
+        "not_null": false,
+        "generated": ""
+      }
+    ]
+  }
+]

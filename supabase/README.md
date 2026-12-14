@@ -1,39 +1,40 @@
-# Supabase — estado e pendência de versionamento
+# Supabase — estado e versionamento
 
-**Data do registro:** 2026-12-14
-**Projeto:** Escaleiapp
+**Data do registro inicial:** 2026-12-14  
+**Projeto:** Escaleiapp  
+**Branch:** `fix/avaliacao-cega-2026-12-14`
 
-## Situação
+## Situação atual
 
-As definições atuais do Supabase **ainda não estão versionadas neste repositório** e **ainda não foram exportadas** como backup verificável. Este arquivo é apenas o registro dessa pendência; ele não contém o SQL atual completo, porque esse SQL ainda não foi exportado de uma fonte verificável.
+A exportação somente leitura das definições capturadas foi concluída em 2026-12-14 e está versionada nesta branch em [`export-2026-12-14/`](export-2026-12-14/), com inventário, limitações e hashes no README e no `manifest.json` da exportação.
 
-Nenhuma alteração no Supabase foi feita na etapa de preparação (Fase 0). Antes de qualquer correção no banco, é obrigatório exportar e versionar o estado atual.
+Resumo da captura:
 
-## O que a inspeção somente leitura de 2026-12-14 confirmou que existe
+- 3 views e 34 funções em `public`;
+- 46 policies (44 em `public`, 2 em `storage`);
+- 13 tabelas em `public`, com 143 colunas e RLS habilitado;
+- 57 constraints, 44 índices e 7 triggers;
+- grants, realtime, bucket, extensões e opções de relações capturados;
+- nenhuma sequence ou tipo customizado retornado nas consultas de exportação.
 
-- Tabelas: `assinaturas`, `avaliacoes`, `candidaturas`, `checkins`, `contratacoes`, `disputas_falta`, `empresas`, `eventos`, `notificacoes`, `profissionais`, `usuarios`, `vagas`, `vagas_candidatos`.
+Isto é uma captura de definições do catálogo, não um dump de dados nem um backup restaurável completo. Não inclui linhas das tabelas, usuários do Auth, senhas, chaves ou segredos. Os arquivos SQL são registro do estado capturado, não migrations aprovadas.
+
+Nenhuma alteração no Supabase foi feita na preparação nem na exportação. Qualquer correção no banco continua exigindo revisão e aprovação explícita de Carlos antes de ser preparada como migration e aplicada.
+
+## Histórico da preparação
+
+Na etapa inicial da Fase 0, as definições ainda não estavam exportadas nem versionadas. Este arquivo registrava essa pendência e a inspeção somente leitura de 2026-12-14, que havia identificado:
+
 - Views: `avaliacoes_visiveis`, `avaliacoes_empresa_visiveis`, `empresas_ranking`.
-- Funções relevantes: `avaliar_empresa`, `avaliar_profissional`, `empresa_avaliar_profissional`, `minhas_avaliacoes_feitas`, `recalcular_nota_media`, `recalcular_stats_profissional`, `recalcular_stats_empresa`, `atualizar_presenca_profissional`, `atualizar_rank_profissional`, `fazer_checkin`, `fazer_checkout`, `candidatar_vaga`, `contratar_candidato`, entre outras.
-- Constraint única de uma avaliação por contratação e lado.
 - RLS ativado nas tabelas principais inspecionadas.
 - Realtime em candidaturas, contratações, disputas de falta, notificações, profissionais e vagas; avaliações e empresas fora do realtime.
+- Vazamentos a corrigir depois do backup/exportação:
+  1. `avaliacoes_empresa_visiveis` sem condição de revelação (dois lados ou 72 horas).
+  2. Policy de leitura pública de todas as linhas de `avaliacoes` observada na inspeção anterior.
+  3. Médias e `empresas_ranking` incorporando avaliações ainda não reveladas.
 
-## Vazamentos a corrigir (depois do backup/exportação)
+A exportação datada é a referência do estado capturado para conferir novamente esses pontos antes de qualquer migration, inclusive porque a lista de tabelas/funções retornada pode divergir de inspeções anteriores.
 
-1. `avaliacoes_empresa_visiveis` sem condição de revelação (dois lados ou 72 horas).
-2. Policy de leitura pública de todas as linhas de `avaliacoes`.
-3. Médias e `empresas_ranking` incorporando avaliações ainda não reveladas.
+## Próximo passo
 
-## Exportação pendente (antes de alterar qualquer coisa)
-
-Exportar e versionar, a partir do painel/SQL do Supabase, sem registrar segredos:
-
-- Definições completas das tabelas, constraints e índices.
-- Definições das views `avaliacoes_visiveis`, `avaliacoes_empresa_visiveis` e `empresas_ranking`.
-- Definições de todas as funções e triggers (incluindo recálculo de nota/estatísticas/ranking).
-- Policies de RLS e grants de tabelas, views e funções.
-- Configuração de realtime por tabela.
-- Buckets e policies de storage usados pelo app.
-- Registro da data/hora da exportação e do projeto de origem.
-
-Só depois dessa exportação versionada — e com aprovação explícita de Carlos — qualquer migration de correção deve ser preparada, revisada e aplicada.
+Com a exportação versionada, o próximo passo é revisar as definições capturadas e, somente com aprovação explícita de Carlos, preparar as migrations de correção na branch. Merge, publicação e aplicação no Supabase não estão autorizados por este registro.

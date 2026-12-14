@@ -1,0 +1,600 @@
+[
+  {
+    "schemaname": "public",
+    "tablename": "activity_log",
+    "policyname": "log_insert_autenticado",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(user_id = auth.uid())",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "activity_log",
+    "policyname": "log_select_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "(user_id = auth.uid())",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "avaliacoes",
+    "policyname": "aval_insert_participante",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(contratacao_id IN ( SELECT c.id\n   FROM contratacoes c\n  WHERE ((c.profissional_id IN ( SELECT profissionais.id\n           FROM profissionais\n          WHERE (profissionais.usuario_id = auth.uid()))) OR (c.empresa_id IN ( SELECT empresas.id\n           FROM empresas\n          WHERE (empresas.usuario_id = auth.uid()))))))",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "avaliacoes",
+    "policyname": "aval_select_cega",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "((contratacao_id IN ( SELECT c.id\n   FROM contratacoes c\n  WHERE ((c.profissional_id IN ( SELECT profissionais.id\n           FROM profissionais\n          WHERE (profissionais.usuario_id = auth.uid()))) OR (c.empresa_id IN ( SELECT empresas.id\n           FROM empresas\n          WHERE (empresas.usuario_id = auth.uid())))))) AND ((( SELECT count(DISTINCT a2.avaliador_tipo) AS count\n   FROM avaliacoes a2\n  WHERE (a2.contratacao_id = avaliacoes.contratacao_id)) >= 2) OR (created_at < (now() - '72:00:00'::interval))))",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "avaliacoes",
+    "policyname": "avaliacoes_select_revelado",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "((( SELECT count(DISTINCT a2.avaliador_tipo) AS count\n   FROM avaliacoes a2\n  WHERE (a2.contratacao_id = avaliacoes.contratacao_id)) >= 2) OR (created_at < (now() - '72:00:00'::interval)))",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "candidaturas",
+    "policyname": "cand_delete_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "DELETE",
+    "qual": "((profissional_id IN ( SELECT profissionais.id\n   FROM profissionais\n  WHERE (profissionais.usuario_id = auth.uid()))) AND (status IS DISTINCT FROM 'contratado'::text))",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "candidaturas",
+    "policyname": "cand_insert_profissional",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(profissional_id IN ( SELECT profissionais.id\n   FROM profissionais\n  WHERE (profissionais.usuario_id = auth.uid())))",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "candidaturas",
+    "policyname": "cand_select_envolvidos",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "((profissional_id IN ( SELECT profissionais.id\n   FROM profissionais\n  WHERE (profissionais.usuario_id = auth.uid()))) OR (vaga_id IN ( SELECT v.id\n   FROM (vagas v\n     JOIN empresas e ON ((e.id = v.empresa_id)))\n  WHERE (e.usuario_id = auth.uid()))))",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "candidaturas",
+    "policyname": "cand_update_envolvidos",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "UPDATE",
+    "qual": "((profissional_id IN ( SELECT profissionais.id\n   FROM profissionais\n  WHERE (profissionais.usuario_id = auth.uid()))) OR (vaga_id IN ( SELECT v.id\n   FROM (vagas v\n     JOIN empresas e ON ((e.id = v.empresa_id)))\n  WHERE (e.usuario_id = auth.uid()))))",
+    "with_check": "((profissional_id IN ( SELECT profissionais.id\n   FROM profissionais\n  WHERE (profissionais.usuario_id = auth.uid()))) OR (vaga_id IN ( SELECT v.id\n   FROM (vagas v\n     JOIN empresas e ON ((e.id = v.empresa_id)))\n  WHERE (e.usuario_id = auth.uid()))))",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "contratacoes",
+    "policyname": "cont_insert_empresa",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid())))",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "contratacoes",
+    "policyname": "cont_select_envolvidos",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "((profissional_id IN ( SELECT profissionais.id\n   FROM profissionais\n  WHERE (profissionais.usuario_id = auth.uid()))) OR (empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid()))))",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "contratacoes",
+    "policyname": "cont_update_empresa",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "UPDATE",
+    "qual": "(empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid())))",
+    "with_check": "(empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid())))",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "contratacoes",
+    "policyname": "cont_update_profissional",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "UPDATE",
+    "qual": "(profissional_id IN ( SELECT profissionais.id\n   FROM profissionais\n  WHERE (profissionais.usuario_id = auth.uid())))",
+    "with_check": "((profissional_id IN ( SELECT profissionais.id\n   FROM profissionais\n  WHERE (profissionais.usuario_id = auth.uid()))) AND (status = ANY (ARRAY['confirmado'::text, 'recusado'::text, 'desistiu'::text])))",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "disputas_falta",
+    "policyname": "disputa_insert_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(profissional_id IN ( SELECT profissionais.id\n   FROM profissionais\n  WHERE (profissionais.usuario_id = auth.uid())))",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "disputas_falta",
+    "policyname": "disputa_select_admin",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "is_admin()",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "disputas_falta",
+    "policyname": "disputa_select_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "(profissional_id IN ( SELECT profissionais.id\n   FROM profissionais\n  WHERE (profissionais.usuario_id = auth.uid())))",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "disputas_falta",
+    "policyname": "disputa_update_admin",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "UPDATE",
+    "qual": "is_admin()",
+    "with_check": "is_admin()",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "empresas",
+    "policyname": "emp_insert_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(usuario_id = auth.uid())",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "empresas",
+    "policyname": "emp_select_publico",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "true",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "empresas",
+    "policyname": "emp_update_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "UPDATE",
+    "qual": "(usuario_id = auth.uid())",
+    "with_check": "(usuario_id = auth.uid())",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "eventos",
+    "policyname": "eventos_delete_empresa",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "DELETE",
+    "qual": "(empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid())))",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "eventos",
+    "policyname": "eventos_insert_empresa",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid())))",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "eventos",
+    "policyname": "eventos_select_publico",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "true",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "eventos",
+    "policyname": "eventos_update_empresa",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "UPDATE",
+    "qual": "(empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid())))",
+    "with_check": "(empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid())))",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "faltas",
+    "policyname": "faltas_insert_empresa",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "((registrado_por_id = auth.uid()) AND (vaga_id IN ( SELECT v.id\n   FROM (vagas v\n     JOIN empresas e ON ((e.id = v.empresa_id)))\n  WHERE (e.usuario_id = auth.uid()))))",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "faltas",
+    "policyname": "faltas_select_admin",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "is_admin()",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "faltas",
+    "policyname": "faltas_select_envolvidos",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "((profissional_id IN ( SELECT profissionais.id\n   FROM profissionais\n  WHERE (profissionais.usuario_id = auth.uid()))) OR (vaga_id IN ( SELECT v.id\n   FROM (vagas v\n     JOIN empresas e ON ((e.id = v.empresa_id)))\n  WHERE (e.usuario_id = auth.uid()))))",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "links_convite",
+    "policyname": "lc_insert_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(criado_por = auth.uid())",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "links_convite",
+    "policyname": "lc_select_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "(criado_por = auth.uid())",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "links_convite",
+    "policyname": "lc_select_token",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "(ativo = true)",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "notificacoes",
+    "policyname": "notif_delete",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "DELETE",
+    "qual": "(usuario_id = auth.uid())",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "notificacoes",
+    "policyname": "notif_select",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "(usuario_id = auth.uid())",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "notificacoes",
+    "policyname": "notif_update",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "UPDATE",
+    "qual": "(usuario_id = auth.uid())",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "profissionais",
+    "policyname": "prof_insert_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(usuario_id = auth.uid())",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "profissionais",
+    "policyname": "prof_select_publico",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "true",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "profissionais",
+    "policyname": "prof_update_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "UPDATE",
+    "qual": "(usuario_id = auth.uid())",
+    "with_check": "(usuario_id = auth.uid())",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "usuarios",
+    "policyname": "usuarios_insert_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(id = auth.uid())",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "usuarios",
+    "policyname": "usuarios_select_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "(id = auth.uid())",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "usuarios",
+    "policyname": "usuarios_update_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "UPDATE",
+    "qual": "(id = auth.uid())",
+    "with_check": "(id = auth.uid())",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "vagas",
+    "policyname": "vagas_delete_empresa",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "DELETE",
+    "qual": "(empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid())))",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "vagas",
+    "policyname": "vagas_insert_empresa",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "(empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid())))",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "vagas",
+    "policyname": "vagas_select",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "((status = 'ativa'::text) OR (empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid()))) OR (id IN ( SELECT contratacoes.vaga_id\n   FROM contratacoes\n  WHERE (contratacoes.profissional_id IN ( SELECT profissionais.id\n           FROM profissionais\n          WHERE (profissionais.usuario_id = auth.uid()))))))",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "vagas",
+    "policyname": "vagas_select_admin",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "SELECT",
+    "qual": "is_admin()",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "public",
+    "tablename": "vagas",
+    "policyname": "vagas_update_empresa",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "UPDATE",
+    "qual": "(empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid())))",
+    "with_check": "(empresa_id IN ( SELECT empresas.id\n   FROM empresas\n  WHERE (empresas.usuario_id = auth.uid())))",
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "storage",
+    "tablename": "objects",
+    "policyname": "avatar_update_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "UPDATE",
+    "qual": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+    "with_check": null,
+    "roles_parsed": [
+      "public"
+    ]
+  },
+  {
+    "schemaname": "storage",
+    "tablename": "objects",
+    "policyname": "avatar_upload_proprio",
+    "permissive": "PERMISSIVE",
+    "roles": "{public}",
+    "cmd": "INSERT",
+    "qual": null,
+    "with_check": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+    "roles_parsed": [
+      "public"
+    ]
+  }
+]
