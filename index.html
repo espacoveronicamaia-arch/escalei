@@ -1867,7 +1867,7 @@ try {
 const { data, error } = await sb.rpc(rpc, { p_contratacao_id: contratacaoId, p_nota: nota, p_comentario: comentario || null });
 if(error) return { ok: false, erro: error.message };
 if(data && data.ok === false) return { ok: false, erro: data.erro || 'Não foi possível enviar a avaliação.' };
-return { ok: true };
+return { ok: true, revelada: !!(data && data.revelada) };
 } catch(e){ return { ok: false, erro: e.message }; }
 }
 function esconderCardAvaliacaoPendente(){
@@ -3072,7 +3072,10 @@ CURRENT_PROFILE.score_ranking = data.score_ranking;
 const elNota = document.getElementById('emp-perfil-nota');
 const elEv   = document.getElementById('emp-perfil-eventos');
 const elCt   = document.getElementById('emp-perfil-contratos');
-if(elNota) elNota.textContent = parseFloat(data.nota_media)>0 ? parseFloat(data.nota_media).toFixed(1) : '—';
+const notaFmt = parseFloat(data.nota_media)>0 ? parseFloat(data.nota_media).toFixed(1) : '—';
+if(elNota) elNota.textContent = notaFmt;
+const elNotaHome = document.getElementById('emp-stat-nota');
+if(elNotaHome) elNotaHome.textContent = notaFmt;
 if(elEv)   elEv.textContent   = data.total_contratacoes || 0;
 if(elCt)   elCt.textContent   = data.total_avaliacoes || 0;
 } catch(e){ console.warn('carregarNotaEmpresa:', e.message); }
@@ -6216,7 +6219,7 @@ avaliado_tipo: avaliandoTipo,
 avaliado_id:   avaliandoId,
 });
 closeModal('modal-avaliar');
-showToast('Avaliação enviada — aguardando a outra parte');
+showToast(resultado.revelada ? 'Avaliação enviada — avaliações reveladas' : 'Avaliação enviada — aguardando a outra parte');
 starRating = 0;
 document.querySelectorAll('.star-input .s').forEach(s => s.classList.remove('on'));
 if(comentarioEl) comentarioEl.value = '';
@@ -7872,7 +7875,7 @@ async function enviarAvaliacaoEmpresa(){
   }
   const contratacaoId = _avalEmpContratacaoId;
   closeModal('modal-avaliar-empresa');
-  showToast('Avaliação enviada — aguardando a outra parte');
+  showToast(resultado.revelada ? 'Avaliação enviada — avaliações reveladas' : 'Avaliação enviada — aguardando a outra parte');
   _avalEmpContratacaoId = null;
   _avalEmpNota = 0;
   // Banner, card, histórico, nota e ranking sincronizados na mesma sessão.
