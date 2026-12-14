@@ -726,11 +726,11 @@ body{background:#D8E3F5;min-height:100vh}
 <div style="font-size:13px;color:var(--gray);margin-bottom:4px"><span id="avaliacao-info">Evento recente</span></div>
 <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:15px;margin-bottom:12px">Como foi trabalhar com eles?</div>
 <div class="prog-bar-wrap" style="margin-bottom:8px">
-<div class="prog-bar" style="width:72%"></div>
+<div class="prog-bar" id="avaliacao-prazo-bar" style="width:100%"></div>
 </div>
-<div style="font-size:11px;color:var(--gray);margin-bottom:14px" id="avaliacao-prazo">Prazo: 52h restantes</div>
+<div style="font-size:11px;color:var(--gray);margin-bottom:14px" id="avaliacao-prazo">Prazo: até 72h após o término do evento</div>
 <button class="btn btn-primary btn-block" onclick="openModal('modal-avaliar')" style="margin-bottom:8px">Avaliar agora</button>
-<button class="btn btn-danger btn-block" style="font-size:12px" onclick="abrirModalFaltaProf()">Não pude comparecer</button>
+<button class="btn btn-danger btn-block" id="avaliacao-nao-comparecer" style="font-size:12px" onclick="abrirModalFaltaProf()">Não pude comparecer</button>
 </div>
 </div>
 </div>
@@ -1259,7 +1259,7 @@ body{background:#D8E3F5;min-height:100vh}
 </div>
 <div class="modal-body">
 <div style="font-size:13px;color:var(--gray);margin-bottom:4px">Formatura medicina · 17 Mai</div>
-<div style="font-size:12px;color:var(--red);font-weight:600;margin-bottom:20px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:inline;vertical-align:middle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Prazo: 52h restantes</div>
+<div style="font-size:12px;color:var(--red);font-weight:600;margin-bottom:20px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:inline;vertical-align:middle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Prazo: até 72h após o término do evento</div>
 <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:14px;margin-bottom:8px">Como foi trabalhar com eles?</div>
 <div class="star-input" id="star-input">
 <span class="s" onclick="setStar(1)">⭐</span>
@@ -1803,6 +1803,144 @@ if(!v.dataISO) return 0;
 const prazo = new Date(new Date(v.dataISO).getTime() + PRAZO_AVALIACAO_H * 3600000);
 return Math.max(0, Math.ceil((prazo - new Date()) / 3600000));
 }
+// ─── AVALIAÇÃO SEGURA / SINCRONIZAÇÃO (correções 2026-12-14) ───
+// Fonte única do prazo: PRAZO_AVALIACAO_H (72h após o término do evento).
+let _avaliacaoPendenteAtual = null; // {vagaId, contratacaoId, empresaId, fimISO, checkinEm}
+function fimEventoDe(fonte){
+if(!fonte) return null;
+const bruto = fonte.terminoISO || fonte.dataISO || fonte.hora_termino || fonte.fimISO || fonte.vagaDetalhes?.hora_termino || null;
+if(!bruto) return null;
+const d = new Date(bruto);
+return isNaN(d.getTime()) ? null : d;
+}
+function horasRestantesAvaliacaoDeFim(fim){
+if(!fim) return null;
+return Math.max(0, Math.ceil((fim.getTime() + PRAZO_AVALIACAO_H * 3600000 - Date.now()) / 3600000));
+}
+function textoPrazoAvaliacao(fim){
+const horas = horasRestantesAvaliacaoDeFim(fim);
+if(horas === null) return `Prazo: até ${PRAZO_AVALIACAO_H}h após o término do evento`;
+if(horas <= 0) return 'Prazo de avaliação encerrado';
+return `Prazo: ${horas}h restantes`;
+}
+function dentroJanelaAvaliacao(fim){
+if(!fim) return false;
+const agora = Date.now();
+return agora > fim.getTime() && agora < fim.getTime() + PRAZO_AVALIACAO_H * 3600000;
+}
+function formatarDuracaoMs(ms){
+const total = Math.max(0, Math.floor(Math.abs(ms) / 1000));
+const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), seg = total % 60;
+return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(seg).padStart(2,'0')}`;
+}
+function conjuntoAvaliacoesFeitasLocal(){
+return loginType === 'emp' ? AVALIACOES_EMP_FEITAS : AVALIACOES_EMP_FEITAS_PROF;
+}
+function jaAvaliouLocal(contratacaoId){
+return !!contratacaoId && conjuntoAvaliacoesFeitasLocal().has(contratacaoId);
+}
+function marcarAvaliacaoFeitaLocal(contratacaoId){
+if(contratacaoId) conjuntoAvaliacoesFeitasLocal().add(contratacaoId);
+if(_avaliacaoPendenteAtual?.contratacaoId === contratacaoId) _avaliacaoPendenteAtual = null;
+}
+async function refetchAvaliacoesFeitas(){
+// Preserva marcações locais da sessão (ex.: acabou de avaliar) para o botão
+// não reaparecer se a leitura vier atrasada; o banco segue sendo a fonte.
+const locais = new Set(conjuntoAvaliacoesFeitasLocal());
+try {
+const { data, error } = await sb.rpc('minhas_avaliacoes_feitas', { p_tipo: loginType === 'emp' ? 'empresa' : 'profissional' });
+if(error) throw error;
+const conjunto = conjuntoAvaliacoesFeitasLocal();
+conjunto.clear();
+(data || []).forEach(a => conjunto.add(a.contratacao_id));
+locais.forEach(id => conjunto.add(id));
+} catch(e){ console.warn('refetchAvaliacoesFeitas:', e.message); }
+}
+// Única porta de escrita de avaliação no app: profissional usa a RPC
+// existente avaliar_empresa; empresa usa avaliar_profissional, espelho
+// proposto com a mesma assinatura/retorno {ok, erro} (ver RELATORIO-APP.md).
+// Nenhum insert direto em avaliacoes nos fluxos do app.
+async function rpcAvaliacaoSegura(contratacaoId, nota, comentario){
+if(!contratacaoId) return { ok: false, erro: 'Contratação não identificada. Atualize a tela e tente novamente.' };
+const rpc = loginType === 'emp' ? 'avaliar_profissional' : 'avaliar_empresa';
+try {
+const { data, error } = await sb.rpc(rpc, { p_contratacao_id: contratacaoId, p_nota: nota, p_comentario: comentario || null });
+if(error) return { ok: false, erro: error.message };
+if(data && data.ok === false) return { ok: false, erro: data.erro || 'Não foi possível enviar a avaliação.' };
+return { ok: true };
+} catch(e){ return { ok: false, erro: e.message }; }
+}
+function esconderCardAvaliacaoPendente(){
+_avaliacaoPendenteAtual = null;
+const card = document.getElementById('avaliacao-card');
+const section = document.getElementById('avaliacao-section');
+if(card) card.style.display = 'none';
+if(section) section.style.display = 'none';
+}
+let _syncEmAndamento = false;
+let _syncPendente = null;
+let _syncTimer = null;
+const _ultimoSyncPorEscopo = {};
+function marcarSincronizacaoInicial(){
+const agora = Date.now();
+['geral','vagas','ranking','avaliacao'].forEach(e => { _ultimoSyncPorEscopo[e] = agora; });
+}
+async function executarSincronizacao(escopo){
+if(!CURRENT_USER || !CURRENT_PROFILE?.id) return;
+if(_syncEmAndamento){ _syncPendente = escopo; return; }
+_syncEmAndamento = true;
+_ultimoSyncPorEscopo[escopo] = Date.now();
+try {
+if(loginType === 'prof'){
+if(escopo === 'geral' || escopo === 'vagas') await carregarVagasBanco();
+if(escopo === 'geral' || escopo === 'avaliacao'){ await carregarContratacoesBanco(); await carregarAvaliacoesPendentes(); }
+if(escopo === 'geral' || escopo === 'ranking' || escopo === 'avaliacao'){
+await carregarHistoricoBanco();
+await carregarRankingBanco();
+await carregarRankingEmpresas();
+renderHistorico(); renderProfStats(); renderConquistas();
+if(typeof RANK_VIEW_ATUAL !== 'undefined' && RANK_VIEW_ATUAL === 'emp') renderRankingEmpresas();
+else renderRanking(typeof RANK_FUNC_ATUAL !== 'undefined' ? RANK_FUNC_ATUAL : 'Garçom');
+}
+renderHomeVagas(); renderContratacoesProfHome();
+} else if(loginType === 'emp'){
+if(escopo === 'geral' || escopo === 'vagas' || escopo === 'avaliacao'){
+await carregarVagasEmpresaBanco();
+await refetchAvaliacoesFeitas();
+renderEmpHistorico(); renderEmpVagasHome(); renderEmpEventos();
+if(currentScreen === 'screen-evento-detalhe'){ await carregarContratacoesEvento(); renderEventoDetalhe(); }
+}
+if(escopo === 'geral' || escopo === 'ranking' || escopo === 'avaliacao'){
+await carregarRankingBanco();
+await carregarRankingEmpresas();
+await carregarNotaEmpresa();
+if(typeof RANK_VIEW_ATUAL !== 'undefined' && RANK_VIEW_ATUAL === 'emp') renderRankingEmpresas();
+else { renderRankingEmp(typeof RANK_FUNC_ATUAL !== 'undefined' ? RANK_FUNC_ATUAL : 'Garçom'); renderTopProfEmp(typeof RANK_FUNC_ATUAL !== 'undefined' ? RANK_FUNC_ATUAL : 'Garçom'); }
+}
+}
+} catch(e){ console.warn('sincronizacao:', e.message); }
+finally {
+_syncEmAndamento = false;
+if(_syncPendente){ const proximo = _syncPendente; _syncPendente = null; executarSincronizacao(proximo); }
+}
+}
+// Refetch controlado: debounce + intervalo mínimo por escopo na navegação;
+// forcar=true para notificação realtime e pós-avaliação.
+function agendarSincronizacao(escopo = 'geral', opcoes = {}){
+if(!CURRENT_USER || !CURRENT_PROFILE?.id) return;
+const minimoMs = 15000;
+if(!opcoes.forcar && Date.now() - (_ultimoSyncPorEscopo[escopo] || 0) < minimoMs) return;
+if(_syncTimer) clearTimeout(_syncTimer);
+_syncTimer = setTimeout(() => { _syncTimer = null; executarSincronizacao(escopo); }, 500);
+}
+async function sincronizarAposAvaliacao(contratacaoId){
+marcarAvaliacaoFeitaLocal(contratacaoId);
+// Rerender imediato com o estado local; depois refetch das fontes.
+if(loginType === 'prof'){ renderContratacoesProfHome(); }
+else { renderEmpHistorico(); if(currentScreen === 'screen-evento-detalhe') renderEventoDetalhe(); }
+await executarSincronizacao('avaliacao');
+}
+
 // Status unificado da vaga
 function vagaStatus(v){
 if(vagaRealizada(v)){
@@ -1867,6 +2005,8 @@ const when = dt.toLocaleDateString('pt-BR',{day:'numeric',month:'short'}) + ' ·
 // Detecta falta_id embutido na mensagem para mostrar botão contestar
 const faltaMatch = n.mensagem?.match(/\(falta_id:([a-f0-9\-]+)\)/);
 const faltaId = faltaMatch?.[1] || null;
+const ehAvaliacao = /avalia/i.test(`${n.titulo || ''} ${n.mensagem || ''}`);
+const ehNovaVaga = loginType !== 'emp' && /nova vaga|vaga compat/i.test(`${n.titulo || ''} ${n.mensagem || ''}`);
 const mensagemLimpa = faltaId ? n.mensagem.replace(/\s*\(falta_id:[a-f0-9\-]+\)/, '') : n.mensagem;
 return `<div class="notif-item${n.lida?'':' notif-new'}" style="display:flex;gap:12px;align-items:flex-start;padding:16px 20px;border-bottom:1px solid var(--border)">
 <div style="font-size:22px;line-height:1;flex-shrink:0">${n.icone}</div>
@@ -1874,21 +2014,29 @@ return `<div class="notif-item${n.lida?'':' notif-new'}" style="display:flex;gap
 <div style="font-weight:700;font-size:13px;color:var(--navy)">${n.titulo}</div>
 ${mensagemLimpa?`<div style="font-size:12px;color:var(--gray);margin-top:3px;line-height:1.5">${mensagemLimpa}</div>`:''}
 ${faltaId ? `<button class="btn btn-ghost btn-sm" style="margin-top:8px;font-size:11px;padding:4px 10px;border:1px solid var(--border)" onclick="abrirContestarFaltaPorId('${faltaId}')">Contestar falta</button>` : ''}
+${ehAvaliacao ? `<button class="btn btn-primary btn-sm" style="margin-top:8px;font-size:11px;padding:4px 10px" onclick="abrirAvaliacaoPendenteNotificacao()">Avaliar agora</button>` : ''}
+${ehNovaVaga ? `<button class="btn btn-primary btn-sm" style="margin-top:8px;font-size:11px;padding:4px 10px" onclick="goTo('screen-vagas')">Ver vagas</button>` : ''}
 <div style="font-size:11px;color:var(--border-dark,#aaa);margin-top:4px">${when}</div>
 </div>
 </div>`;
 }).join('');
 }
 function renderScreen(id){
-if(id === 'screen-vagas') renderVagasList();
-if(id === 'screen-home-prof'){ renderHomeVagas(); renderContratacoesProfHome(); }
-if(id === 'screen-vagas-emp'){ renderEmpVagasList(); }
-if(id === 'screen-eventos-emp'){ renderEmpEventos(); }
+if(id === 'screen-vagas'){ renderVagasList(); agendarSincronizacao('vagas'); }
+if(id === 'screen-home-prof'){ renderHomeVagas(); renderContratacoesProfHome(); renderProfStats(); agendarSincronizacao('geral'); }
+if(id === 'screen-vagas-emp'){ renderEmpVagasList(); agendarSincronizacao('vagas'); }
+if(id === 'screen-eventos-emp'){ renderEmpEventos(); agendarSincronizacao('geral'); }
 if(id === 'screen-evento-detalhe'){ renderEventoDetalhe(); }
-if(id === 'screen-home-emp'){ renderEmpVagasHome(); }
-if(id === 'screen-perfil-emp'){ carregarAvaliacoesEmpresaPublico(); }
-if(id === 'screen-historico'){ renderHistorico(); }
-if(id === 'screen-perfil'){ renderConquistas(); renderRatingBars(); renderPlanoAtual(); carregarFotoPerfil(); }
+if(id === 'screen-home-emp'){ renderEmpVagasHome(); agendarSincronizacao('geral'); }
+if(id === 'screen-perfil-emp'){ carregarAvaliacoesEmpresaPublico(); agendarSincronizacao('ranking'); }
+if(id === 'screen-historico'){ renderHistorico(); renderProfStats(); agendarSincronizacao('ranking'); }
+if(id === 'screen-perfil'){ renderConquistas(); renderRatingBars(); renderPlanoAtual(); carregarFotoPerfil(); renderProfStats(); agendarSincronizacao('ranking'); }
+if(id === 'screen-ranking' || id === 'screen-ranking-emp'){
+if(typeof RANK_VIEW_ATUAL !== 'undefined' && RANK_VIEW_ATUAL === 'emp') renderRankingEmpresas();
+else if(id === 'screen-ranking') renderRanking(typeof RANK_FUNC_ATUAL !== 'undefined' ? RANK_FUNC_ATUAL : 'Garçom');
+else { renderRankingEmp(typeof RANK_FUNC_ATUAL !== 'undefined' ? RANK_FUNC_ATUAL : 'Garçom'); renderTopProfEmp(typeof RANK_FUNC_ATUAL !== 'undefined' ? RANK_FUNC_ATUAL : 'Garçom'); }
+agendarSincronizacao('ranking');
+}
 if(id === 'screen-notif' || id === 'screen-notif-emp') renderNotificacoesTela(id);
 if(id === 'screen-faltas-prof') carregarFaltasProfDetalhado();
 if(id === 'screen-disputas-admin') carregarDisputasPendentes();
@@ -2140,6 +2288,7 @@ await carregarRankingEmpresas();
 await carregarAvaliacoesPendentes();
 await carregarContratacoesBanco();
 await carregarNotificacoesBanco();
+marcarSincronizacaoInicial();
 // Primeiro login: sem funções e onboarding não concluído → mostrar onboarding
 const onbConcluido = CURRENT_USER?.user_metadata?.onboarding_concluido;
 const semFuncoes = !CURRENT_PROFILE?.funcoes || CURRENT_PROFILE.funcoes.length === 0;
@@ -2189,6 +2338,7 @@ await carregarRankingBanco();
 await carregarRankingEmpresas();
 await carregarNotaEmpresa();
 await carregarNotificacoesBanco();
+marcarSincronizacaoInicial();
 goTo('screen-home-emp');
 // Carrega contratacao_ids que a empresa ja avaliou
 // Usa RPC minhas_avaliacoes_feitas (bypassa janela cega — autor sempre vê as próprias)
@@ -2218,7 +2368,7 @@ const res = await sb.from('contratacoes')
 .order('created_at', { ascending: false });
 data = res.data;
 } catch(e) { console.warn('contratacoes:', e.message); }
-if(!data?.length) return;
+if(!data?.length){ HISTORICO_PROF.length = 0; renderHistorico(); renderProfStats(); return; }
 // Busca avaliacoes visiveis deste profissional separadamente
 // (sem .in() — busca todas as avaliacoes visiveis do profissional e filtra no cliente)
 const contratacaoIdSet = new Set(data.map(c => c.id));
@@ -2328,6 +2478,11 @@ const existing = VAGAS_LIST.find(x=>x.id===v.id);
 if(existing){
 existing.contratadosConfirmados = v.contratados_confirmados || 0;
 existing.totalVagas = v.total_vagas || existing.totalVagas;
+existing.titulo = v.titulo || existing.titulo;
+existing.empresa = v.empresas?.nome || existing.empresa;
+existing.dataISO = v.hora_termino || existing.dataISO;
+existing.local = v.local || existing.local;
+existing.val = `R$ ${parseFloat(v.valor).toFixed(0)}`;
 return;
 }
 const ini=new Date(v.data_evento), fim=new Date(v.hora_termino);
@@ -2411,6 +2566,9 @@ VAGAS_LIST.length = 0;
 HISTORICO_PROF.length = 0;
 CONTRATACOES_PROF.length = 0;
 NOTIFICACOES.length = 0;
+AVALIACOES_EMP_FEITAS.clear();
+AVALIACOES_EMP_FEITAS_PROF.clear();
+esconderCardAvaliacaoPendente();
 Object.keys(RANKINGS).forEach(k => RANKINGS[k] = []);
 try { await sb.removeAllChannels(); } catch(e){}
 _realtimeProfChannel = null;
@@ -2435,7 +2593,7 @@ const { data, error } = await sb.from('vagas')
 .eq('empresa_id', CURRENT_PROFILE.id)
 .order('created_at', { ascending: false });
 if(error){ console.warn('vagas error:', error.message); return; }
-if(!data?.length) return;
+if(!data?.length){ Object.keys(VAGAS).forEach(k => delete VAGAS[k]); renderEmpVagasHome(); renderEmpVagasList(); renderEmpHistorico(); return; }
 // Filtra candidaturas e contratacoes só das vagas desta empresa via .in()
 const vagaIds = data.map(v => v.id);
 const vagaIdSet = new Set(vagaIds);
@@ -2585,6 +2743,7 @@ contratadosFromConts.map(c => [c.profissional_id, c.id])
 // Atualiza contratados e mapa se vaga já existe na memória
 const nomePorId = c => profsMap[c.profissional_id]?.nome || c.profissionais?.nome || CANDIDATOS.find(x => x.profissional_id === c.profissional_id)?.nome || c.profissional_id.slice(0,8);
 VAGAS[v.id].contratados = contratadosCands.map(nomePorId);
+VAGAS[v.id]._contratacaoIdByProf = { ...(VAGAS[v.id]._contratacaoIdByProf || {}), ...Object.fromEntries(contratadosFromConts.map(c => [c.profissional_id, c.id])) };
 VAGAS[v.id]._convitesEnviados = new Set(convitesDaVaga.map(nomePorId));
 VAGAS[v.id].encerradaManual = v.status === 'encerrada';
 VAGAS[v.id]._candidaturaIds = Object.fromEntries(
@@ -2693,7 +2852,7 @@ const { data, error } = await sb
 .order('nota_media', { ascending: false, nullsFirst: false })
 .limit(100);
 if(error){ console.warn('carregarRankingBanco:', error.message); return; }
-if(!data?.length) return;
+if(!data?.length){ Object.keys(RANKINGS).forEach(fn => { RANKINGS[fn] = []; }); PROF.rankPos = 9999; renderRanking('Garçom'); renderRankingEmp('Garçom'); renderProfStats(); return; }
 // Busca nomes via user_metadata — precisa de RPC ou tabela pública
 // Por enquanto usa o mapa já existente em CANDIDATOS + fallback por usuario_id
 const nomePorUserId = {};
@@ -2702,6 +2861,7 @@ if(c.usuario_id) nomePorUserId[c.usuario_id] = c.nome;
 });
 // Zera rankings atuais
 Object.keys(RANKINGS).forEach(fn => { RANKINGS[fn] = []; });
+PROF.rankPos = 9999; // recalculado do zero a cada refetch, sem herdar posição antiga
 const meuId = CURRENT_PROFILE?.id || null;
 const meuNome = CURRENT_USER?.user_metadata?.nome || '';
 data.forEach((prof, globalIdx) => {
@@ -2726,12 +2886,7 @@ profissional_id: prof.id, notaCurriculo: parseFloat(prof.nota_curriculo || 0) })
 // Atualiza posição do usuário logado no PROF
 if(isMe){
 PROF.presenca = prof.presenca_pct || PROF.presenca;
-// rankPos = melhor posição entre todas as funções
-const posicoes = funcoes.map(fn => {
-const idx = RANKINGS[fn].length - 1; // acabou de ser inserido no final
-return idx + 1;
-});
-PROF.rankPos = Math.min(...posicoes, PROF.rankPos);
+// rankPos é calculado após a ordenação final de cada função (abaixo)
 }
 // Injeta em CANDIDATOS se ainda não existe (para tela da empresa)
 const jaExiste = CANDIDATOS.find(c => c.profissional_id === prof.id);
@@ -4483,12 +4638,12 @@ let countdownHTML = '';
 if(fase === 'prox' && g.inicio){
 countdownHTML = `<div style="background:linear-gradient(135deg,var(--navy),#1a4060);color:#fff;border-radius:14px;padding:16px;margin-bottom:18px">
 <div style="font-size:10px;font-weight:700;letter-spacing:1px;opacity:.7;margin-bottom:6px">📅 COMEÇA EM</div>
-<div id="evd-countdown" style="font-family:'Sora',sans-serif;font-weight:700;font-size:26px;letter-spacing:2px">--:--:--</div>
+<div id="evd-countdown" style="font-family:'Sora',sans-serif;font-weight:700;font-size:26px;letter-spacing:2px">${formatarDuracaoMs(g.inicio - agora)}</div>
 </div>`;
 } else if(fase === 'vivo'){
 countdownHTML = `<div style="background:linear-gradient(135deg,#059669,#10B981);color:#fff;border-radius:14px;padding:16px;margin-bottom:18px">
 <div style="font-size:10px;font-weight:700;letter-spacing:1px;opacity:.85;margin-bottom:6px">🟢 EM ANDAMENTO</div>
-<div id="evd-countdown" style="font-family:'Sora',sans-serif;font-weight:700;font-size:22px">Evento acontecendo agora</div>
+<div id="evd-countdown" style="font-family:'Sora',sans-serif;font-weight:700;font-size:22px">Termina em ${g.termino ? formatarDuracaoMs(g.termino - agora) : ''}</div>
 <div style="font-size:11px;opacity:.85;margin-top:4px">Acompanhe os check-ins abaixo conforme os profissionais escaneiam o QR.</div>
 </div>`;
 } else if(fase === 'fin'){
@@ -4600,16 +4755,17 @@ ${ !enc && fase !== 'fin' ? `<button class="btn btn-ghost btn-sm" style="margin-
 </div>`;
 };
 body.innerHTML = countdownHTML + g.funcoes.map(renderFuncao).join('');
-if(fase === 'prox' && g.inicio){
+// Tick nas fases 'prox' e 'vivo': ao cruzar o horário, recalcula a fase
+// (evento encerrado não fica AO VIVO com a tela aberta nem ao voltar,
+// pois renderEventoDetalhe recalcula faseEvento pelo horário atual).
+if((fase === 'prox' && g.inicio) || (fase === 'vivo' && g.termino)){
+const alvo = fase === 'prox' ? g.inicio : g.termino;
 const tick = () => {
 const el = document.getElementById('evd-countdown');
 if(!el){ clearInterval(_evdInterval); _evdInterval = null; return; }
-const diff = g.inicio - new Date();
+const diff = alvo - new Date();
 if(diff <= 0){ renderEventoDetalhe(); return; }
-const h = Math.floor(diff/3600000);
-const m = Math.floor((diff%3600000)/60000);
-const s = Math.floor((diff%60000)/1000);
-el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+el.textContent = (fase === 'vivo' ? 'Termina em ' : '') + formatarDuracaoMs(diff);
 };
 tick();
 _evdInterval = setInterval(tick, 1000);
@@ -4637,7 +4793,7 @@ const veio = ['presente','saiu_autorizado'];
 let nPresentes = 0, nTotal = conts.length, totalPagar = 0;
 const pendentesAvaliacao = [];
 conts.forEach(c => {
-if(veio.includes(c.presenca)){
+if(veio.includes(c.presenca) || c.checkin_em){
 nPresentes++;
 const vaga = g.funcoes.find(v => v.id === c.vaga_id);
 totalPagar += vaga ? _relatorioValorVaga(vaga) : 0;
@@ -4655,23 +4811,25 @@ const fn = v.fn || v.title || 'Função';
 const valor = _relatorioValorVaga(v);
 const contsV = conts.filter(c => c.vaga_id === v.id);
 const nContV = contsV.length;
-const nPresV = contsV.filter(c => veio.includes(c.presenca)).length;
+const nPresV = contsV.filter(c => veio.includes(c.presenca) || c.checkin_em).length;
 const jan = typeof vagaNoJaneladeAvaliacao==='function' ? vagaNoJaneladeAvaliacao(v) : true;
 const linhas = contsV.map(c => {
 const nome = c.profissionais?.nome || '?';
-const pres = c.presenca || 'faltou';
-const veio_ok = veio.includes(pres);
+const pres = c.presenca || (c.checkin_em ? 'presente' : 'faltou');
+const veio_ok = veio.includes(pres) || !!c.checkin_em;
 const ic = iconStatus[pres] || '•';
 const cor = corStatus[pres] || 'var(--gray)';
-const label = labelStatus[pres] || pres;
+const label = (!c.presenca && c.checkin_em) ? 'Compareceu (check-in)' : (labelStatus[pres] || pres);
 const valorTxt = veio_ok ? `R$ ${fmtBRL(valor)}` : '—';
 const jaAvaliou = AVALIACOES_EMP_FEITAS.has(c.id);
 let acao = '';
 if(veio_ok){
 if(jaAvaliou){
-acao = `<span style="font-size:10px;color:#059669;font-weight:700">✓ Avaliado</span>`;
+acao = `<span style="font-size:10px;color:#059669;font-weight:700">✓ Avaliação enviada — aguardando a outra parte</span>`;
 } else if(jan){
 acao = `<button class="btn btn-primary btn-sm" style="padding:3px 8px;font-size:10px" onclick="closeModal('modal-relatorio-evento');abrirModalAvaliar('${v.id}','${c.id}','profissional','${c.profissional_id}')">⭐ Avaliar</button>`;
+} else {
+acao = `<span style="font-size:10px;color:var(--gray);font-weight:600">Prazo de avaliação encerrado</span>`;
 }
 }
 return `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--border);font-size:12px">
@@ -5751,8 +5909,15 @@ showToast(`Falta registrada. ${primeiroNome} bloqueado por ${dias} dias.`);
 }
 }
 function abrirModalFaltaProf(){
-// Profissional reporta a própria falta — usa primeira vaga confirmada ativa
-const minhaVaga = Object.keys(VAGAS).find(id => {
+// Com check-in registrado, "Não pude comparecer" não é ação comum.
+const pendente = _avaliacaoPendenteAtual;
+const contratacaoPendente = pendente ? CONTRATACOES_PROF.find(c => c.id === pendente.contratacaoId) : null;
+if(pendente?.checkinEm || contratacaoPendente?.checkin_em){
+showToast('Check-in já registrado neste evento. Se houve divergência, ela deve ser tratada como contestação, não como falta.');
+return;
+}
+const minhaVaga = pendente?.vagaId
+|| Object.keys(VAGAS).find(id => {
 const v = VAGAS[id];
 return v && v.confirmados && v.confirmados.includes(ME);
 }) || null;
@@ -5847,20 +6012,22 @@ const jaAvaliou = contId && AVALIACOES_EMP_FEITAS.has(contId);
 const presencaCache = PRESENCAS_EMP[v.id+'_'+(c?.profissional_id||'')] || null;
 const labelPresenca = { presente:'✓ Compareceu', saiu_autorizado:'↩ Saiu (autorizado)', saiu_desleixo:'⚠ Saiu sem autorização', faltou:'✗ Não compareceu' };
 const corPresenca = { presente:'var(--green)', saiu_autorizado:'#6B7280', saiu_desleixo:'var(--red)', faltou:'var(--red)' };
-if(presencaCache) return `<span class="badge" style="background:${corPresenca[presencaCache]||'var(--gray)'};color:#fff;font-size:10px">${labelPresenca[presencaCache]||presencaCache}</span>`;
-if(faltou) return `<span class="badge badge-red" style="font-size:10px">Não compareceu</span>`;
-if(vagaNoJaneladeAvaliacao(v) && !jaAvaliou) return `<div style="display:flex;align-items:center;gap:6px">
-<button class="btn btn-primary btn-sm" style="padding:4px 8px;font-size:10px"
-onclick="event.stopPropagation();abrirModalAvaliar('${v.id}','${contId||''}','profissional','${c?.profissional_id||''}')">
-Avaliar
-</button>
-<button class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:10px" onclick="event.stopPropagation();abrirModalFalta('${v.id}','${nome}')">Nao veio</button>
-</div>`;
-return `<div style="display:flex;align-items:center;gap:6px">
-<span class="badge badge-green" style="font-size:10px">${jaAvaliou ? 'Avaliado ✓' : 'Contratado'}</span>
-<button class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:10px" onclick="event.stopPropagation();abrirModalFalta('${v.id}','${nome}')">Nao veio</button>
-</div>`;
+const seloPresenca = presencaCache ? `<span class="badge" style="background:${corPresenca[presencaCache]||'var(--gray)'};color:#fff;font-size:10px">${labelPresenca[presencaCache]||presencaCache}</span>` : '';
+// Selo de presença acompanha a ação; nunca a substitui.
+if(faltou || presencaCache === 'faltou') return seloPresenca || `<span class="badge badge-red" style="font-size:10px">Não compareceu</span>`;
+if(jaAvaliou) return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">${seloPresenca}<span class="badge badge-green" style="font-size:10px">✓ Avaliação enviada — aguardando a outra parte</span></div>`;
+if(vagaNoJaneladeAvaliacao(v)){
+const btnAvaliar = contId
+? `<button class="btn btn-primary btn-sm" style="padding:4px 8px;font-size:10px" onclick="event.stopPropagation();abrirModalAvaliar('${v.id}','${contId}','profissional','${c?.profissional_id||''}')">Avaliar</button>`
+: `<span style="font-size:10px;color:var(--gray);font-weight:600">Avaliação indisponível</span>`;
+// Com presença registrada, "Não veio" deixa de ser ação comum.
+const btnNaoVeio = presencaCache ? '' : `<button class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:10px" onclick="event.stopPropagation();abrirModalFalta('${v.id}','${nome}')">Nao veio</button>`;
+return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">${seloPresenca}${btnAvaliar}${btnNaoVeio}</div>`;
+}
+const btnNaoVeioForaJanela = presencaCache ? '' : `<button class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:10px" onclick="event.stopPropagation();abrirModalFalta('${v.id}','${nome}')">Nao veio</button>`;
+return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">${seloPresenca || `<span class="badge badge-green" style="font-size:10px">Contratado</span>`}${btnNaoVeioForaJanela}</div>`;
 })()}
+
 </div>`;
 }).join('')}
 </div>`;
@@ -5983,157 +6150,174 @@ if(count) count.style.display = 'none';
 }
 // Abre o modal de avaliação com contexto real da vaga
 function abrirModalAvaliar(vagaId, contratacaoId, avaliandoTipo, avaliandoId){
+if(jaAvaliouLocal(contratacaoId)){
+showToast('Avaliação já enviada — aguardando a outra parte.');
+sincronizarAposAvaliacao(contratacaoId);
+return;
+}
 avaliacaoAtiva = { vagaId, contratacaoId, avaliandoTipo, avaliandoId };
-// Atualiza título e contexto no modal
 const titulo = document.getElementById('modal-avaliar-titulo');
 if(titulo) titulo.textContent = avaliandoTipo === 'empresa' ? 'Avaliar empresa' : 'Avaliar profissional';
 const vaga = VAGAS[vagaId] || VAGAS_LIST.find(v => v.id === vagaId);
-const tituloVaga = vaga?.title || vaga?.titulo || 'Evento';
+const contratacao = (typeof CONTRATACOES_PROF !== 'undefined' ? CONTRATACOES_PROF.find(c => c.id === contratacaoId) : null)
+|| (typeof EVENTO_ATIVO !== 'undefined' ? (EVENTO_ATIVO?.contratacoes || []).find(c => c.id === contratacaoId) : null);
+const tituloVaga = vaga?.title || vaga?.titulo || contratacao?.vagaDetalhes?.titulo || 'Evento';
 const dataVaga   = vaga?.data  || '';
-// Preenche info do evento no modal
 const infoEl = document.querySelector('#modal-avaliar .modal-body div:first-child');
 if(infoEl) infoEl.textContent = `${tituloVaga}${dataVaga ? ' · ' + dataVaga : ''}`;
-// Calcula prazo restante
-const dataISO = vaga?.dataISO;
-if(dataISO){
-const prazo = new Date(new Date(dataISO).getTime() + 72 * 3600000);
-const horas = Math.max(0, Math.ceil((prazo - new Date()) / 3600000));
+// Prazo sempre exibido a partir da fonte única (72h do término); sem
+// horário válido, texto genérico — nunca um número inventado.
+const fim = fimEventoDe(vaga) || fimEventoDe(contratacao)
+|| (_avaliacaoPendenteAtual?.contratacaoId === contratacaoId ? fimEventoDe(_avaliacaoPendenteAtual) : null);
 const prazoEl = document.querySelector('#modal-avaliar .modal-body div:nth-child(2)');
-if(prazoEl) prazoEl.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:inline;vertical-align:middle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Prazo: ${horas}h restantes`;
-}
-// Reset estrelas
+if(prazoEl) prazoEl.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:inline;vertical-align:middle"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> ${textoPrazoAvaliacao(fim)}`;
 starRating = 0;
 document.querySelectorAll('.star-input .s').forEach(s => s.classList.remove('on'));
+const comentarioEl = document.getElementById('aval-coment-text');
+if(comentarioEl) comentarioEl.value = '';
+atualizarLabelComent();
 openModal('modal-avaliar');
 }
+
 async function enviarAvaliacao(){
 if(!starRating){ showToast('Selecione uma nota!'); return; }
 const comentarioEl = document.querySelector('#modal-avaliar textarea');
 const comentario   = comentarioEl?.value?.trim() || null;
-// Nota ≤ 2 exige comentário com mínimo 30 chars
 if(starRating <= 2 && (!comentario || comentario.length < 30)){
 showToast('Notas baixas exigem uma justificativa de pelo menos 30 caracteres.');
 comentarioEl?.focus();
 return;
 }
+if(!CURRENT_USER || !avaliacaoAtiva){
+showToast('Sessão ou avaliação não identificada. Atualize a tela e tente novamente.');
+return;
+}
+const { contratacaoId, avaliandoTipo, avaliandoId } = avaliacaoAtiva;
+if(jaAvaliouLocal(contratacaoId)){
+closeModal('modal-avaliar');
+showToast('Avaliação já enviada — aguardando a outra parte.');
+await sincronizarAposAvaliacao(contratacaoId);
+avaliacaoAtiva = null;
+return;
+}
 const btn = document.querySelector('#modal-avaliar .btn-primary');
 if(btn){ btn.textContent = 'Enviando...'; btn.disabled = true; }
-// ── PERSISTE NO SUPABASE ──────────────────────────────
-let persistido = false;
-if(CURRENT_USER && avaliacaoAtiva){
-try {
-const { vagaId, contratacaoId, avaliandoTipo, avaliandoId } = avaliacaoAtiva;
-// Insere a avaliacao — colunas reais da tabela avaliacoes.
-// Logica cega no banco: nota revelada apos ambos avaliarem ou 72h
-// (view avaliacoes_visiveis). nota_media recalculada pelo trigger
-// trg_recalcular_nota_media (SECURITY DEFINER) — nunca pelo cliente.
-const { error } = await sb.from('avaliacoes').insert({
-contratacao_id:   contratacaoId || null,
-avaliador_tipo:   loginType === 'emp' ? 'empresa' : 'profissional',
-avaliado_tipo:    loginType === 'emp' ? 'profissional' : 'empresa',
-avaliado_id:      avaliandoId   || null,
-nota:             starRating,
-comentario:       comentario,
-created_at:       new Date().toISOString(),
-});
-if(error){
-console.warn('Erro ao salvar avaliacao:', error.message);
-} else {
-persistido = true;
-// Atualiza estado em memoria para o botao sumir imediatamente
-// sem precisar de logout/login
-if(loginType === 'emp' && contratacaoId){
-AVALIACOES_EMP_FEITAS.add(contratacaoId);
-renderEmpHistorico();
-}
-await logEvent('avaliacao_enviada', avaliacaoAtiva?.contratacaoId, 'contratacao', {
-nota: starRating,
-avaliado_tipo: avaliacaoAtiva?.avaliandoTipo,
-avaliado_id:   avaliacaoAtiva?.avaliandoId,
-});
-}
-} catch(e){
-console.error('Erro ao enviar avaliação:', e);
-}
-}
+// Porta única segura (RPC), sem insert direto em avaliacoes.
+const resultado = await rpcAvaliacaoSegura(contratacaoId, starRating, comentario);
 if(btn){ btn.textContent = 'Enviar avaliação'; btn.disabled = false; }
-closeModal('modal-avaliar');
-// Esconde o card de avaliação pendente na home
-const card    = document.getElementById('avaliacao-card');
-const section = document.getElementById('avaliacao-section');
-if(card)    card.style.display    = 'none';
-if(section) section.style.display = 'none';
-// Atualiza nota local do PROF se avaliou o profissional logado
-if(avaliacaoAtiva?.avaliandoTipo === 'empresa' && loginType === 'prof'){
-// Profissional avaliou a empresa — recarrega histórico para refletir nota real
-await carregarHistoricoBanco();
-renderHistorico(); renderProfStats(); renderConquistas();
+if(!resultado.ok){
+// Erro: modal e banner permanecem; nada é marcado como avaliado.
+showToast(resultado.erro || 'Erro ao enviar avaliação. Tente novamente.');
+return;
 }
-showToast(persistido ? 'Avaliação enviada e salva! Obrigado ✓' : 'Avaliação enviada! Obrigado');
+await logEvent('avaliacao_enviada', contratacaoId, 'contratacao', {
+nota: starRating,
+avaliado_tipo: avaliandoTipo,
+avaliado_id:   avaliandoId,
+});
+closeModal('modal-avaliar');
+showToast('Avaliação enviada — aguardando a outra parte');
 starRating = 0;
 document.querySelectorAll('.star-input .s').forEach(s => s.classList.remove('on'));
-avaliacaoAtiva = null;
 if(comentarioEl) comentarioEl.value = '';
+avaliacaoAtiva = null;
+// Atualiza estado local, banner (próxima pendência ou some), histórico,
+// nota e ranking na mesma sessão.
+await sincronizarAposAvaliacao(contratacaoId);
 }
+
 // Carrega avaliações pendentes do profissional logado e exibe card na home
 async function carregarAvaliacoesPendentes(){
-if(!CURRENT_PROFILE?.id || loginType !== 'prof') return;
+if(!CURRENT_PROFILE?.id || loginType !== 'prof'){ esconderCardAvaliacaoPendente(); return; }
 try {
-// Busca contratações sem avaliação ainda, dentro da janela de 72h
 const { data } = await sb
 .from('contratacoes')
-.select('id, vaga_id, empresa_id, vagas(titulo, data_evento, hora_termino)')
+.select('id, vaga_id, empresa_id, checkin_em, checkout_em, vagas(titulo, data_evento, hora_termino, empresas(nome))')
 .eq('profissional_id', CURRENT_PROFILE.id)
 .eq('status', 'confirmado')
 .order('created_at', { ascending: false })
-.limit(5);
-if(!data?.length) return;
-const agora = new Date();
-const pendentes = data.filter(c => {
-const v = c.vagas;
-if(!v?.hora_termino) return false;
-const fim   = new Date(v.hora_termino);
-const prazo = new Date(fim.getTime() + 72 * 3600000);
-return agora> fim && agora < prazo;
-});
-// Verifica quais ja tem avaliacao enviada pelo lado profissional
-// Usa RPC minhas_avaliacoes_feitas (bypassa janela cega)
-if(!pendentes.length) return;
-const ids = new Set(pendentes.map(c => c.id));
-const { data: jaAvaliou } = await sb.rpc('minhas_avaliacoes_feitas', { p_tipo: 'profissional' });
-const jaAvaliouIds = new Set((jaAvaliou || [])
-.filter(a => ids.has(a.contratacao_id))
-.map(a => a.contratacao_id));
-const semAvaliacao = pendentes.filter(c => !jaAvaliouIds.has(c.id));
-if(!semAvaliacao.length) return;
-// Exibe o card da primeira pendente
+.limit(20);
+// Pendência real: dentro da janela de 72h do término, ainda não avaliada.
+// Ordena pela que vence primeiro.
+const pendentes = (data || [])
+.filter(c => dentroJanelaAvaliacao(fimEventoDe(c.vagas)))
+.sort((a, b) => fimEventoDe(a.vagas) - fimEventoDe(b.vagas));
+if(!pendentes.length){ esconderCardAvaliacaoPendente(); return; }
+await refetchAvaliacoesFeitas();
+const semAvaliacao = pendentes.filter(c => !jaAvaliouLocal(c.id));
+if(!semAvaliacao.length){ esconderCardAvaliacaoPendente(); return; }
 const primeira = semAvaliacao[0];
 const v = primeira.vagas;
-const fim   = new Date(v.hora_termino);
-const prazo = new Date(fim.getTime() + 72 * 3600000);
-const horas = Math.max(0, Math.ceil((prazo - agora) / 3600000));
+const fim = fimEventoDe(v);
+const horas = horasRestantesAvaliacaoDeFim(fim);
+_avaliacaoPendenteAtual = {
+vagaId: primeira.vaga_id,
+contratacaoId: primeira.id,
+empresaId: primeira.empresa_id || null,
+fimISO: fim ? fim.toISOString() : null,
+checkinEm: primeira.checkin_em || null,
+};
 const card    = document.getElementById('avaliacao-card');
 const section = document.getElementById('avaliacao-section');
 const info    = document.getElementById('avaliacao-info');
 const prazoEl = document.getElementById('avaliacao-prazo');
-if(info)    info.textContent    = v.titulo || 'Evento recente';
-if(prazoEl) prazoEl.textContent = `Prazo: ${horas}h restantes`;
+const barEl   = document.getElementById('avaliacao-prazo-bar');
+const nomeEmpresa = v.empresas?.nome;
+if(info)    info.textContent    = `${v.titulo || 'Evento recente'}${nomeEmpresa ? ' · ' + nomeEmpresa : ''}`;
+if(prazoEl) prazoEl.textContent = textoPrazoAvaliacao(fim);
+if(barEl && horas !== null) barEl.style.width = `${Math.min(100, Math.max(0, Math.round(horas / PRAZO_AVALIACAO_H * 100)))}%`;
 if(card)    card.style.display  = 'block';
 if(section) section.style.display = 'flex';
-// Ao clicar em "Avaliar agora", passa o contexto real
 const btnAvaliar = card?.querySelector('.btn-primary');
 if(btnAvaliar){
-btnAvaliar.onclick = () => abrirModalAvaliar(
-primeira.vaga_id,
-primeira.id,
-'empresa', // profissional avalia a empresa
-primeira.empresa_id || null // empresa_id real da contratação
-);
+btnAvaliar.onclick = () => abrirModalAvaliar(primeira.vaga_id, primeira.id, 'empresa', primeira.empresa_id || null);
 }
+// Com check-in, "Não pude comparecer" não aparece como ação comum.
+const btnNaoComparecer = document.getElementById('avaliacao-nao-comparecer');
+if(btnNaoComparecer) btnNaoComparecer.style.display = primeira.checkin_em ? 'none' : 'block';
 } catch(e){
 console.warn('carregarAvaliacoesPendentes:', e.message);
 }
 }
+// Notificação de avaliação abre a pendência real dos dois lados.
+async function abrirAvaliacaoPendenteNotificacao(){
+if(loginType === 'prof'){
+await carregarAvaliacoesPendentes();
+const p = _avaliacaoPendenteAtual;
+if(p){
+goTo('screen-home-prof');
+abrirModalAvaliar(p.vagaId, p.contratacaoId, 'empresa', p.empresaId);
+} else {
+showToast(`Nenhuma avaliação pendente no prazo de ${PRAZO_AVALIACAO_H}h.`);
+}
+return;
+}
+if(loginType !== 'emp' || !CURRENT_PROFILE?.id) return;
+try {
+await refetchAvaliacoesFeitas();
+const { data } = await sb
+.from('contratacoes')
+.select('id, vaga_id, profissional_id, presenca, checkin_em, vagas(titulo, hora_termino)')
+.eq('empresa_id', CURRENT_PROFILE.id)
+.eq('status', 'confirmado')
+.order('created_at', { ascending: false })
+.limit(30);
+const pendentes = (data || [])
+.filter(c => dentroJanelaAvaliacao(fimEventoDe(c.vagas)) && !jaAvaliouLocal(c.id) && c.presenca !== 'faltou')
+.sort((a, b) => fimEventoDe(a.vagas) - fimEventoDe(b.vagas));
+if(!pendentes.length){
+showToast(`Nenhuma avaliação pendente no prazo de ${PRAZO_AVALIACAO_H}h.`);
+renderEmpHistorico();
+return;
+}
+const p = pendentes[0];
+abrirModalAvaliar(p.vaga_id, p.id, 'profissional', p.profissional_id);
+} catch(e){
+console.warn('abrirAvaliacaoPendenteNotificacao:', e.message);
+showToast('Não foi possível abrir a avaliação pendente.');
+}
+}
+
 // ─── MODAIS ───────────────────────────────────────────
 function openModal(id){
 document.getElementById(id).classList.add('open');
@@ -6280,6 +6464,13 @@ event:  'UPDATE',
 schema: 'public',
 table:  'contratacoes',
 }, async payload => {
+const novo = payload.new || {};
+if(novo.vaga_id && !VAGAS[novo.vaga_id]) return;
+if(novo.checkin_em || novo.checkout_em || novo.presenca){
+await carregarVagasEmpresaBanco();
+renderEmpHistorico();
+if(currentScreen === 'screen-evento-detalhe'){ await carregarContratacoesEvento(); renderEventoDetalhe(); }
+}
 if(payload.new?.status === 'confirmado'){
 await carregarVagasEmpresaBanco();
 renderCandidatos();
@@ -6406,13 +6597,16 @@ const vagasMap = Object.fromEntries((vagasAll||[]).map(v=>[v.id,v]));
 CONTRATACOES_PROF = ativos.map(c => ({ ...c, vagaDetalhes: vagasMap[c.vaga_id]||null }));
 // Busca quais contratações o prof já avaliou (para esconder botão Avaliar empresa)
 try {
-const idsSet = new Set(CONTRATACOES_PROF.map(c => c.id));
+const locaisAv = new Set(AVALIACOES_EMP_FEITAS_PROF);
 const { data: avFeitas } = await sb.rpc('minhas_avaliacoes_feitas', { p_tipo: 'profissional' });
 AVALIACOES_EMP_FEITAS_PROF.clear();
-(avFeitas||[]).forEach(a => { if(idsSet.has(a.contratacao_id)) AVALIACOES_EMP_FEITAS_PROF.add(a.contratacao_id); });
+(avFeitas||[]).forEach(a => AVALIACOES_EMP_FEITAS_PROF.add(a.contratacao_id));
+locaisAv.forEach(id => AVALIACOES_EMP_FEITAS_PROF.add(id));
 } catch(e){ console.warn('avFeitas prof:', e.message); }
 } else {
 CONTRATACOES_PROF = [];
+AVALIACOES_EMP_FEITAS_PROF.clear();
+esconderCardAvaliacaoPendente();
 }
 } catch(e){ console.warn('carregarContratacoesBanco:', e.message); }
 renderContratacoesProfHome();
@@ -6451,6 +6645,7 @@ const emAndamento = agora >= proximoEvento._inicio && agora < proximoEvento._fim
 const atrasado = agora > proximoEvento._fim; // Passou da hora de terminar
 const statusLabel = atrasado ? '⏱️ ATRASADO' : (emAndamento ? '🟢 EM ANDAMENTO' : '📅 PRÓXIMO EVENTO');
 const tempoLabel = atrasado ? 'Terminou há' : (emAndamento ? 'Termina em' : 'Começa em');
+const alvoCountdown = emAndamento ? proximoEvento._fim : proximoEvento._inicio;
 countdownHTML = `
 <div style="margin:0 20px 16px;background:linear-gradient(135deg,var(--navy),#1a4060);border-radius:var(--radius);padding:16px;color:white">
 <div style="font-size:10px;font-weight:700;letter-spacing:1px;opacity:.7;margin-bottom:6px">${statusLabel}</div>
@@ -6459,11 +6654,11 @@ countdownHTML = `
 <div style="font-size:11px;opacity:.7;margin-bottom:8px">${dataFmt} · ${horaIni}–${horaFim}</div>
 <div style="background:rgba(255,255,255,.1);border-radius:8px;padding:10px;text-align:center">
 <div style="font-size:10px;opacity:.7;margin-bottom:4px">${tempoLabel}</div>
-<div id="countdown-timer" style="font-family:'Sora',sans-serif;font-weight:700;font-size:22px;letter-spacing:2px">--:--:--</div>
+<div id="countdown-timer" style="font-family:'Sora',sans-serif;font-weight:700;font-size:22px;letter-spacing:2px">${formatarDuracaoMs(alvoCountdown - agora)}</div>
 </div>
 </div>`;
 // Inicia contagem regressiva
-const alvo = atrasado ? proximoEvento._fim : (emAndamento ? proximoEvento._fim : proximoEvento._inicio);
+const alvo = alvoCountdown;
 function atualizarContagem(){
 // Revalida: se o evento mudou de status, foi encerrado ou o profissional fez check-out, para
 const eventoAtualizado = CONTRATACOES_PROF.find(c => c.id === proximoEvento.id);
@@ -6474,16 +6669,17 @@ renderContratacoesProfHome();
 return;
 }
 const agora2 = new Date();
-let diff = alvo - agora2;
-// Se passou e é futuro/emAndamento, renderiza novamente
-if(diff < -300000){ // 5 min de tolerância
+const diff = alvo - agora2;
+// Cruzou o horário (começou ou terminou): recalcula status na hora,
+// sem ficar EM ANDAMENTO/AO VIVO depois do término.
+if(diff <= 0){
 clearInterval(_countdownInterval);
 _countdownInterval = null;
 renderContratacoesProfHome();
+agendarSincronizacao('geral', { forcar: true });
 return;
 }
-// Mostra tempo absoluto (sempre positivo)
-const absDiff = Math.abs(diff);
+const absDiff = diff;
 const h = Math.floor(absDiff / 3600000);
 const m = Math.floor((absDiff % 3600000) / 60000);
 const s = Math.floor((absDiff % 60000) / 1000);
@@ -6556,8 +6752,10 @@ const empNome = vd?.empresas?.nome || vd?.empresa || 'a empresa';
 const jaAvaliouEmp = AVALIACOES_EMP_FEITAS_PROF.has(c.id);
 return `<div style="margin-top:8px;font-size:11px;color:var(--gray);text-align:center">Evento encerrado</div>
 ${jaAvaliouEmp
-? `<div style="margin-top:8px;font-size:11px;width:100%;text-align:center;padding:8px;background:rgba(34,197,94,.1);color:var(--green);border-radius:8px;font-weight:600">✓ Empresa avaliada</div>`
-: `<button class="btn btn-ghost btn-sm" style="margin-top:8px;font-size:11px;width:100%;border:1px solid var(--border)" onclick="abrirAvaliacaoEmpresa('${c.id}','${empNome}')">⭐ Avaliar empresa</button>`
+? `<div style="margin-top:8px;font-size:11px;width:100%;text-align:center;padding:8px;background:rgba(34,197,94,.1);color:var(--green);border-radius:8px;font-weight:600">✓ Avaliação enviada — aguardando a outra parte</div>`
+: (dentroJanelaAvaliacao(fimEventoDe(vd))
+? `<button class="btn btn-ghost btn-sm" style="margin-top:8px;font-size:11px;width:100%;border:1px solid var(--border)" onclick="abrirAvaliacaoEmpresa('${c.id}','${empNome}')">⭐ Avaliar empresa</button>`
+: `<div style="margin-top:8px;font-size:11px;width:100%;text-align:center;padding:8px;background:rgba(107,114,128,.08);color:var(--gray);border-radius:8px;font-weight:600">Prazo de avaliação encerrado</div>`)
 }`;
 }
 // Check-in / check-out (janela = 1h antes do início até término)
@@ -6856,12 +7054,22 @@ const ic = n.icone || '🔔';
 const tit = n.titulo || 'Nova notificação';
 showToast(ic + ' ' + tit);
 }
+// Notificação nova sincroniza a sessão (lista de vagas, contratações,
+// banner de avaliação, nota/ranking) sem recarregar manualmente.
+agendarSincronizacao('geral', { forcar: true });
 })
 .subscribe();
 }
 function ativarRealtimeProf(){
 if(!CURRENT_PROFILE?.id) return;
 if(_realtimeProfChannel) return;
+// Vagas novas/alteradas atualizam a lista sem reload (se a tabela estiver
+// na publicação realtime; a notificação também dispara a sincronização).
+sb.channel('vagas-prof-' + CURRENT_PROFILE.id)
+.on('postgres_changes', {
+event: '*', schema: 'public', table: 'vagas',
+}, () => { agendarSincronizacao('vagas', { forcar: true }); })
+.subscribe();
 // Canal para detectar convites E cancelamentos de contratação
 sb.channel('convites-prof-' + CURRENT_PROFILE.id)
 .on('postgres_changes', {
@@ -6880,6 +7088,18 @@ await carregarContratacoesBanco();
 event: 'UPDATE', schema: 'public', table: 'contratacoes',
 filter: `profissional_id=eq.${CURRENT_PROFILE.id}`
 }, async payload => {
+const novo = payload.new || {};
+const idxLocal = CONTRATACOES_PROF.findIndex(c => c.id === novo.id);
+if(idxLocal >= 0 && (novo.checkin_em || novo.checkout_em || novo.presenca)){
+CONTRATACOES_PROF[idxLocal] = {
+...CONTRATACOES_PROF[idxLocal],
+checkin_em: novo.checkin_em || CONTRATACOES_PROF[idxLocal].checkin_em,
+checkout_em: novo.checkout_em || CONTRATACOES_PROF[idxLocal].checkout_em,
+presenca: novo.presenca || CONTRATACOES_PROF[idxLocal].presenca,
+};
+renderContratacoesProfHome();
+}
+if(novo.status === 'confirmado') agendarSincronizacao('geral', { forcar: true });
 if(payload.new?.status === 'cancelado'){
 // Empresa cancelou o evento — notifica o profissional
 const { data: vagaInfo } = await sb.from('vagas').select('id, titulo').eq('id', payload.new.vaga_id).maybeSingle();
@@ -7579,6 +7799,11 @@ let _avalEmpContratacaoId = null;
 let _avalEmpNota = 0;
 
 function abrirAvaliacaoEmpresa(contratacaoId, nomeEmpresa){
+  if(jaAvaliouLocal(contratacaoId)){
+    showToast('Avaliação já enviada — aguardando a outra parte.');
+    sincronizarAposAvaliacao(contratacaoId);
+    return;
+  }
   _avalEmpContratacaoId = contratacaoId;
   _avalEmpNota = 0;
   document.getElementById('aval-emp-nome').textContent = nomeEmpresa;
@@ -7624,35 +7849,36 @@ async function enviarAvaliacaoEmpresa(){
   const comentario = _avalEmpNota <= 2
     ? document.getElementById('aval-emp-comentario')?.value.trim()
     : document.getElementById('aval-emp-comentario-opt')?.value.trim() || null;
-
   if(_avalEmpNota <= 2 && (!comentario || comentario.length < 30)){
     showToast('Escreva pelo menos 30 caracteres explicando a nota.');
     return;
   }
-
-  const btn = document.getElementById('btn-enviar-aval-emp');
-  btn.textContent = 'Enviando...'; btn.disabled = true;
-
-  const { data, error } = await sb.rpc('avaliar_empresa', {
-    p_contratacao_id: _avalEmpContratacaoId,
-    p_nota: _avalEmpNota,
-    p_comentario: comentario || null,
-  });
-
-  btn.textContent = 'Enviar avaliação'; btn.disabled = false;
-
-  if(error || !data?.ok){
-    showToast(data?.erro || 'Erro ao enviar avaliação.');
+  if(jaAvaliouLocal(_avalEmpContratacaoId)){
+    closeModal('modal-avaliar-empresa');
+    showToast('Avaliação já enviada — aguardando a outra parte.');
+    await sincronizarAposAvaliacao(_avalEmpContratacaoId);
+    _avalEmpContratacaoId = null;
+    _avalEmpNota = 0;
     return;
   }
-
-  AVALIACOES_EMP_FEITAS_PROF.add(_avalEmpContratacaoId);
+  const btn = document.getElementById('btn-enviar-aval-emp');
+  btn.textContent = 'Enviando...'; btn.disabled = true;
+  // Mesma porta segura do banner/card: RPC avaliar_empresa.
+  const resultado = await rpcAvaliacaoSegura(_avalEmpContratacaoId, _avalEmpNota, comentario || null);
+  btn.textContent = 'Enviar avaliação'; btn.disabled = false;
+  if(!resultado.ok){
+    showToast(resultado.erro || 'Erro ao enviar avaliação.');
+    return;
+  }
+  const contratacaoId = _avalEmpContratacaoId;
   closeModal('modal-avaliar-empresa');
-  showToast('Avaliação enviada! Obrigado pelo feedback.');
+  showToast('Avaliação enviada — aguardando a outra parte');
   _avalEmpContratacaoId = null;
   _avalEmpNota = 0;
-  if(typeof renderContratacoesProfHome === 'function') renderContratacoesProfHome();
+  // Banner, card, histórico, nota e ranking sincronizados na mesma sessão.
+  await sincronizarAposAvaliacao(contratacaoId);
 }
+
 </script>
 <div class="modal-overlay" id="modal-convite-link">
 <div class="modal">
