@@ -2846,8 +2846,11 @@ try {
 const { data, error } = await sb
 .from('profissionais')
 .select('id, usuario_id, nome, funcoes, nota_media, eventos_total, presenca_pct, rank_geral, nota_curriculo')
-// MVP: mostra todos os profissionais com funções, independente de eventos ou aprovação
-// Quando o piloto ganhar volume, reativar: .eq('aprovado', true).gt('eventos_total', 0)
+// Regra original (reativada em 2026-12-15): ranking só com profissional
+// aprovado e com pelo menos 1 evento. Novato fica em análise/sem eventos,
+// com nota provisória de currículo, fora do ranking.
+.eq('aprovado', true)
+.gt('eventos_total', 0)
 .not('funcoes', 'eq', '{}')
 .order('nota_media', { ascending: false, nullsFirst: false })
 .limit(100);
